@@ -778,7 +778,7 @@ const todayIdx = () => { const n = new Date(); const t = new Date(n.getFullYear(
 function planFor(i) {
   const d = dayDate(i), wd = d.getDay(), wk = Math.min(Math.floor(i / 7), W.length - 1), w = W[wk];
   const tasks = [];
-  if (i >= 0 && d <= APPLY) tasks.push({ id: 'apply', t: 'Check your AEC application is submitted', d: 'jobs.ecp.gov.pk, Job ID B-2026-010. Last date 31 Dec 2026. Untick tomorrow if not done.', m: 5 });
+  if (i >= 0 && d <= APPLY && !(S.applied != null && S.applied < i)) tasks.push({ id: 'apply', t: 'Check your AEC application is submitted', d: 'jobs.ecp.gov.pk, Job ID B-2026-010. Last date 31 Dec 2026. Tick once submitted and it stops appearing.', m: 5 });
   if (wd === 0) {
     tasks.push(i >= 28 ? { id: 'mock', t: 'Full mock test: 100 questions, 90 minutes', d: 'Practice tab, Full mock. Log your score.', go: ['quiz', 'mock'], m: 90 } : { id: 'sec', t: 'Weekly section test: 40 questions', d: 'Mixed test on this week\'s law, IQ and rotation subjects.', go: ['quiz', 'weekly'], m: 40 });
     if (i >= 14) tasks.push({ id: 'essay', t: 'Timed essay: 1,500 words in 2 hours', d: 'Learn tab, Essay. Pick a topic and start the timer.', go: ['learn', 'essay'], m: 120 });
@@ -814,7 +814,7 @@ function numOpts(q, ans, cat, ex, unit = '') { const set = new Set([ans]); const
 
 /* ================= QUESTION GENERATORS ================= */
 function actQ(from = 1, to = 241) {
-  const lo = secIdx(from) < 0 ? 0 : secIdx(from), hi = secIdx(to) < 0 ? ACT.length - 1 : secIdx(to); const pool = ACT.slice(lo, hi + 1).filter(s => s.n !== '2');
+  let lo = secIdx(from) < 0 ? 0 : secIdx(from), hi = secIdx(to) < 0 ? ACT.length - 1 : secIdx(to); if (hi - lo < 9) { lo = Math.max(0, hi - 9); if (hi - lo < 9) hi = Math.min(ACT.length - 1, lo + 9); } const pool = ACT.slice(lo, hi + 1).filter(s => s.n !== '2');
   const s = pool[rnd(0, pool.length - 1)];
   if (Math.random() < 0.5) { const near = ACT.slice(Math.max(0, s.i - 6), s.i + 7).filter(x => x !== s).map(x => 'Section ' + x.n); return mcq(`Which section of the Elections Act 2017 deals with "${s.h}"?`, 'Section ' + s.n, near, 'Elections Act', `Chapter ${s.ch}`); }
   const near = ACT.slice(Math.max(0, s.i - 8), s.i + 9).filter(x => x !== s && x.h !== s.h).map(x => x.h); return mcq(`Section ${s.n} of the Elections Act 2017 deals with:`, s.h, near, 'Elections Act', `Chapter ${s.ch}`);
@@ -824,7 +824,7 @@ const artIdx = n => CONST.findIndex(x => x.n === String(n));
 function conQ(from = '1', to = '260') {
   if (from === 'AM') { const [k, v] = AMENDMENTS[rnd(0, AMENDMENTS.length - 1)]; return Math.random() < 0.5 ? mcq(`Which amendment: ${v}`, k, AMENDMENTS.map(x => x[0]), 'Constitution') : mcq(`The ${k} Amendment did what?`, v, AMENDMENTS.map(x => x[1]), 'Constitution'); }
   if (Math.random() < 0.2) { const [q, a] = CONST_FACTS[rnd(0, CONST_FACTS.length - 1)]; return mcq(q + '?', a, CONST_FACTS.map(x => x[1]), 'Constitution'); }
-  let lo = artIdx(from), hi = artIdx(to); if (lo < 0) lo = 0; if (hi < 0) hi = CONST.length - 1; const pool = CONST.slice(lo, hi + 1); const x = pool[rnd(0, pool.length - 1)]; const i = CONST.indexOf(x);
+  let lo = artIdx(from), hi = artIdx(to); if (lo < 0) lo = 0; if (hi < 0) hi = CONST.length - 1; if (hi - lo < 9) { lo = Math.max(0, hi - 9); if (hi - lo < 9) hi = Math.min(CONST.length - 1, lo + 9); } const pool = CONST.slice(lo, hi + 1); const x = pool[rnd(0, pool.length - 1)]; const i = CONST.indexOf(x);
   const near = CONST.slice(Math.max(0, i - 6), i + 7).filter(y => y !== x);
   return Math.random() < 0.5 ? mcq(`Which Article of the Constitution deals with "${x.h}"?`, 'Article ' + x.n, near.map(y => 'Article ' + y.n), 'Constitution', x.p) : mcq(`Article ${x.n} of the Constitution deals with:`, x.h, near.map(y => y.h), 'Constitution', x.p);
 }
@@ -849,10 +849,10 @@ function iqQ() {
     default: { const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const words = ['VOTE', 'POLL', 'SEAT', 'LAW', 'RULE', 'ROLL', 'CASE', 'BENCH']; const w = words[rnd(0, words.length - 1)], k = rnd(1, 3); const enc = (x, kk) => x.split('').map(c => L[(L.indexOf(c) + kk + 26) % 26]).join(''); const w2 = words.filter(x => x !== w)[rnd(0, words.length - 2)]; return mcq(`If ${w} is coded ${enc(w, k)}, how is ${w2} coded?`, enc(w2, k), [enc(w2, k + 1), enc(w2, k - 1), enc(w2, -k), enc(w2, k + 2)], 'IQ', `each letter +${k}`); }
   }
 }
-function lawGen(go) { if (!go) return actQ(); if (go[0] === 'act') return Math.random() < 0.25 && go[1] <= 16 ? actMcqQ() : actQ(go[1], go[2]); return conQ(go[1], go[2]); }
+function lawGen(go) { if (!go) return actQ(); if (go[0] === 'act') return Math.random() < (go[2] <= 16 ? 0.6 : 0.2) ? actMcqQ() : actQ(go[1], go[2]); return conQ(go[1], go[2]); }
 const rotGen = { eng: engQ, isl: () => factQ(ISL, 'Islamiat'), pak: () => factQ(PAK, 'Pakistan Affairs'), gk: () => factQ(GK, 'General Knowledge') };
 function build(kind, ctx) {
-  const qs = []; const add = (n, f) => { for (let i = 0; i < n; i++) qs.push(f()); };
+  const qs = []; const seen = new Set(); const add = (n, f) => { for (let i = 0; i < n; i++) { let q, t = 0; do { q = f(); t++; } while (seen.has(q.q + q.opts[q.a]) && t < 12); seen.add(q.q + q.opts[q.a]); qs.push(q); } };
   if (kind === 'daily') { const p = planFor(ctx); const law = p.tasks.find(t => t.id === 'law'); const r = ROT[p.d.getDay()] || ['eng']; add(12, () => lawGen(law && law.go)); add(6, iqQ); add(7, rotGen[r[0]]); }
   else if (kind === 'weekly') { const p = planFor(ctx); add(8, () => actQ(p.w.act[0][1], p.w.act[2][2])); add(8, () => conQ(p.w.con[0][0], p.w.con[2][1])); add(10, iqQ); add(6, engQ); add(4, () => factQ(ISL, 'Islamiat')); add(4, () => factQ(PAK, 'Pakistan Affairs')); }
   else if (kind === 'mock') { add(10, engQ); add(10, () => factQ(ISL, 'Islamiat')); add(10, () => factQ(CA, 'Current Affairs')); add(10, () => factQ(PAK, 'Pakistan Affairs')); add(10, () => factQ(GK, 'General Knowledge')); add(15, iqQ); add(15, () => conQ()); add(14, () => actQ()); add(6, actMcqQ); }
@@ -891,11 +891,12 @@ function renderDay(i) {
     h('div', { style: 'text-align:center' }, h('h2', { style: 'margin:0' }, `Day ${i + 1}`), h('div', { class: 'mute small' }, fmt(p.d) + (i === todayIdx() ? ' · today' : ''))),
     h('button', { 'aria-label': 'Next day', disabled: i >= DAYS - 1, onclick: () => { sel = i + 1; render(); } }, 'Next ›')));
   if (done) box.append(h('div', { class: 'done-banner' }, `Day ${i + 1} complete ✓`, h('div', { class: 'small', style: 'font-weight:400' }, 'Marked on ' + new Date(S.done[i]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))));
+  const nd = Object.keys(S.done).length; if (nd >= 3 && (!S.lastBackup || Date.now() - S.lastBackup > 7 * 86400000)) box.append(h('div', { class: 'card small', role: 'note' }, h('b', {}, 'Back up your progress. '), 'It lives only on this device. ', h('button', { onclick: () => setTab('progress') }, 'Go to backup')));
   const mins = p.tasks.reduce((a, t) => a + t.m, 0);
   const card = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, `Week ${p.wk + 1}: ${p.w.t}`), h('span', { class: 'pill' }, `${Math.round(mins / 6) / 10} h`)));
   p.tasks.forEach(t => {
     const cb = h('input', { type: 'checkbox', id: `t-${i}-${t.id}`, checked: !!ck[t.id] });
-    cb.addEventListener('change', () => { S.checks[i] = S.checks[i] || {}; S.checks[i][t.id] = cb.checked; if (!cb.checked && S.done[i]) delete S.done[i]; save(); render(); });
+    cb.addEventListener('change', () => { S.checks[i] = S.checks[i] || {}; S.checks[i][t.id] = cb.checked; if (t.id === 'apply') S.applied = cb.checked ? (S.applied != null ? Math.min(S.applied, i) : i) : (S.applied === i ? undefined : S.applied); if (!cb.checked && S.done[i]) delete S.done[i]; save(); render(); });
     card.append(h('div', { class: 'task' }, cb, h('div', {}, h('label', { for: cb.id, class: 't' }, t.title || t.t), h('div', { class: 'small mute' }, t.d + ` (${t.m} min)`), t.go ? h('div', { class: 'row' }, h('button', { onclick: () => go(t.go) }, t.go[0] === 'quiz' ? 'Start' : 'Open')) : null)));
   });
   box.append(card);
@@ -980,16 +981,16 @@ function renderLearn() {
 let Q = null;
 function startQuiz(kind, ctx) {
   const qs = build(kind, ctx); if (!qs.length) { alertBox('Nothing to test yet. Wrong answers from quizzes will appear here.'); return; }
-  Q = { kind, ctx, qs, i: 0, picks: [], mock: kind === 'mock', start: Date.now(), limit: kind === 'mock' ? 90 * 60 : kind === 'iq' ? 30 * 60 : 0 };
+  Q = { kind, ctx, dayI: (kind === 'daily' || kind === 'weekly') ? ctx : (tab === 'today' ? sel : null), qs, i: 0, picks: [], mock: kind === 'mock', start: Date.now(), limit: kind === 'mock' ? 90 * 60 : kind === 'iq' ? 30 * 60 : 0 };
   tab = 'quiz'; render(); scrollTo(0, 0);
 }
 function alertBox(msg) { view.prepend(h('div', { class: 'card', role: 'status' }, msg)); }
 function finishQuiz() {
   clearInterval(timerId); const right = Q.qs.filter((q, i) => Q.picks[i] === q.a).length;
-  Q.qs.forEach((q, i) => { if (Q.picks[i] !== q.a) { S.errors.push({ q: q.q, c: q.opts[q.a], o: q.opts, cat: q.cat, at: Date.now() }); } else if (Q.kind === 'errors') { const ix = S.errors.findIndex(e => e.q === q.q); if (ix >= 0) S.errors.splice(ix, 1); } });
+  Q.qs.forEach((q, i) => { if (Q.picks[i] !== q.a) { S.errors = S.errors.filter(e => e.q !== q.q); S.errors.push({ q: q.q, c: q.opts[q.a], o: q.opts, cat: q.cat, at: Date.now() }); } else if (Q.kind === 'errors') { const ix = S.errors.findIndex(e => e.q === q.q); if (ix >= 0) S.errors.splice(ix, 1); } });
   if (S.errors.length > 400) S.errors = S.errors.slice(-400);
   const by = {}; Q.qs.forEach((q, i) => { by[q.cat] = by[q.cat] || [0, 0]; by[q.cat][1]++; if (Q.picks[i] === q.a) by[q.cat][0]++; });
-  S.scores.push({ kind: Q.kind, r: right, n: Q.qs.length, at: Date.now(), by }); save(); Q.done = { right, by }; render();
+  S.scores.push({ kind: Q.kind, r: right, n: Q.qs.length, at: Date.now(), by }); { const di = Q.dayI != null ? Q.dayI : todayIdx(); const map = { daily: 'quiz', iq: 'iq', mock: 'mock', weekly: 'sec' }; if (map[Q.kind] && di >= 0 && di < DAYS && planFor(di).tasks.some(t => t.id === map[Q.kind])) { S.checks[di] = S.checks[di] || {}; S.checks[di][map[Q.kind]] = true; } } save(); Q.done = { right, by }; render();
 }
 function renderQuiz() {
   const b = h('div'); if (!Q) { setTab('practice'); return b; }
@@ -1038,9 +1039,9 @@ function renderProgress() {
   // Backup
   const out = h('textarea', { rows: 3, readonly: true, 'aria-label': 'Backup text' }); const inp = h('textarea', { rows: 3, placeholder: 'Paste a backup here to restore', 'aria-label': 'Paste backup' }); const msg = h('div', { class: 'small', role: 'status' });
   const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 86400000) : null;
-  b.append(h('div', { class: 'card' }, h('h3', {}, 'Backup'), h('p', { class: 'small mute' }, 'Progress is saved on this device only. ' + (days == null ? 'No backup yet.' : `Last backup ${days} day(s) ago.`) + ' Copy the backup into a note or email to yourself once a week.'),
+  b.append(h('div', { class: 'card' }, h('h3', {}, 'Backup'), h('div', { class: 'small mute' }, 'App version 1.1 (14 Dec 2026)'), h('p', { class: 'small mute' }, 'Progress is saved on this device only. ' + (days == null ? 'No backup yet.' : `Last backup ${days} day(s) ago.`) + ' Copy the backup into a note or email to yourself once a week.'),
     h('div', { class: 'row', style: 'margin-bottom:8px' }, h('button', { class: 'pri', onclick: async () => { const data = JSON.stringify({ app: 'aec-prep', schema: 1, exportedAt: new Date().toISOString(), data: S }); out.value = data; try { await navigator.clipboard.writeText(data); msg.textContent = 'Backup copied.'; } catch (e) { msg.textContent = 'Select the text below and copy it.'; } S.lastBackup = Date.now(); save(); } }, 'Copy backup'), h('button', { onclick: () => { const data = JSON.stringify({ app: 'aec-prep', schema: 1, exportedAt: new Date().toISOString(), data: S }); const a = h('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: 'aec-prep-backup-' + new Date().toLocaleDateString('en-CA') + '.json' }); document.body.append(a); a.click(); a.remove(); S.lastBackup = Date.now(); save(); msg.textContent = 'Backup file saved.'; } }, 'Download backup file')), out,
-    h('div', { style: 'height:10px' }), inp, h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { onclick: () => { try { const j = JSON.parse(inp.value); if (j.app !== 'aec-prep' || !j.data || typeof j.data !== 'object') throw 0; const d = j.data; const ok = { done: {}, checks: {}, notes: {}, scores: Array.isArray(d.scores) ? d.scores.slice(-2000) : [], errors: Array.isArray(d.errors) ? d.errors.slice(-400) : [], caLog: Array.isArray(d.caLog) ? d.caLog.slice(-2000) : [], essays: Array.isArray(d.essays) ? d.essays.slice(-200) : [], lastBackup: Date.now() }; for (const k of ['done', 'checks', 'notes']) for (const [i, v] of Object.entries(d[k] || {})) if (/^\d{1,3}$/.test(i)) ok[k][i] = k === 'notes' ? String(v).slice(0, 5000) : v; S.prev = null; const snap = JSON.stringify(S); S = Object.assign(ok, { undo: snap }); save(); msg.textContent = `Restored ${Object.keys(ok.done).length} completed days. Your previous data is kept for undo.`; render(); } catch (e) { msg.textContent = 'Restore failed: that text isn\'t an AEC prep backup. Nothing was changed.'; } } }, 'Restore backup'), S.undo ? h('button', { onclick: () => { try { S = JSON.parse(S.undo); save(); render(); } catch (e) { } } }, 'Undo restore') : null), msg));
+    h('div', { style: 'height:10px' }), inp, h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { onclick: () => { try { const j = JSON.parse(inp.value); if (j.app !== 'aec-prep' || !j.data || typeof j.data !== 'object') throw 0; const d = j.data; const ok = { done: {}, checks: {}, notes: {}, scores: Array.isArray(d.scores) ? d.scores.slice(-2000) : [], errors: Array.isArray(d.errors) ? d.errors.slice(-400) : [], caLog: Array.isArray(d.caLog) ? d.caLog.slice(-2000) : [], essays: Array.isArray(d.essays) ? d.essays.slice(-200) : [], lastBackup: Date.now(), applied: Number.isInteger(d.applied) ? d.applied : undefined }; for (const k of ['done', 'checks', 'notes']) for (const [i, v] of Object.entries(d[k] || {})) if (/^\d{1,3}$/.test(i)) ok[k][i] = k === 'notes' ? String(v).slice(0, 5000) : v; S.prev = null; const snap = JSON.stringify(S); S = Object.assign(ok, { undo: snap }); save(); msg.textContent = `Restored ${Object.keys(ok.done).length} completed days. Your previous data is kept for undo.`; render(); } catch (e) { msg.textContent = 'Restore failed: that text isn\'t an AEC prep backup. Nothing was changed.'; } } }, 'Restore backup'), S.undo ? h('button', { onclick: () => { try { S = JSON.parse(S.undo); save(); render(); } catch (e) { } } }, 'Undo restore') : null), msg));
   return b;
 }
 
@@ -1054,7 +1055,7 @@ setTab('today');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (standalone && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
-if (!standalone) { const hint = h('div', { class: 'card small', role: 'note' }, 'Install: in Safari tap Share, then Add to Home Screen (Chrome: menu, Install app). Use it from the icon; progress made in a browser tab does not carry over.'); document.querySelector('header.top').after(h('div', { class: 'wrap', style: 'padding-bottom:0' }, hint)); }
+if (!standalone && !S.hideHint) { const hint = h('div', { class: 'card small', role: 'note' }, 'Install: in Safari tap Share, then Add to Home Screen (Chrome: menu, Install app). Use it from the icon; progress made in a browser tab does not carry over. ', h('button', { onclick: () => { S.hideHint = true; save(); hint.remove(); } }, 'Hide')); document.querySelector('header.top').after(h('div', { class: 'wrap', style: 'padding-bottom:0' }, hint)); }
 }
 </script>
 </body>
