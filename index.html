@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AEC prep</title>
+<meta name="claude:search" content="A mobile study app for the Election Commission of Pakistan Assistant Election Commissioner (BS-17) test. It gives a 70-day plan with daily tasks to tick off, notes on the Elections Act 2017 and the Constitution, generated practice quizzes, a timed 100-question mock test and an essay timer. Stone and brick colours, bottom tab bar, works on a phone.">
+<meta name="theme-color" content="#141210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AEC prep">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#5e5852,#a8a098);--line:light-dark(#cfc9c1,#3a352f);--acc:#c8371e;--ok:light-dark(#1f6b3a,#5fc285);--bad:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea,select,input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:10px}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.mute{color:var(--mute)}.small{font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{background:#141210;color:#eeeae4;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+header.top .wrap{padding:0 max(0px,env(safe-area-inset-left))}
+header.top .big{font-size:44px;font-weight:700;line-height:1}
+header.top .mute{color:#b9b1a8}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats div{border-top:2px solid #c8371e;padding-top:6px}.stats b{display:block;font-size:22px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="mute small">ECP · Assistant Election Commissioner (BS-17)</div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><div class="big" id="hDay">Day 1</div><div id="hDate" class="mute small"></div></div>
+    <div style="text-align:right"><div class="mute small">This week</div><div id="hWeek" style="font-weight:600;max-width:240px"></div></div>
+  </div>
+  <div class="stats">
+    <div><b id="sDone">0</b><span class="small mute">days done</span></div>
+    <div><b id="sStreak">0</b><span class="small mute">day streak</span></div>
+    <div><b id="sApply"></b><span class="small mute">to apply (31 Dec)</span></div>
+  </div>
+</div></header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{border:0;border-radius:0;background:none;min-height:60px;font-size:13px;color:var(--mute);padding:6px 2px}
+nav.tabs button[aria-current=page]{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.task .t{font-weight:600}.task .row{margin-top:6px}
+.done-banner{background:var(--ok);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px}
+.opt.right{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.day{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;text-align:left}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.dot.ok{background:var(--ok);border-color:var(--ok)}.dot.miss{border-color:var(--bad)}.dot.now{background:var(--acc);border-color:var(--acc)}
+.mod{display:block;width:100%;text-align:left;margin:0 0 10px;padding:14px 16px}
+.mod b{display:block}
+.note{white-space:pre-wrap}
+ul.tight{margin:.3em 0 .6em;padding-left:1.2em}ul.tight li{margin:.2em 0}
+.timer{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<main class="wrap" id="view" aria-live="polite"></main>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="today">Today</button>
+  <button data-tab="plan">Plan</button>
+  <button data-tab="learn">Learn</button>
+  <button data-tab="practice">Practice</button>
+  <button data-tab="progress">Progress</button>
+</nav>
+
+<script>
+{
+/* ================= DATA ================= */
+const START = new Date(2026, 11, 14); // Mon 14 Dec 2026
+const DAYS = 70; // to Sun 21 Feb 2027
+const APPLY = new Date(2026, 11, 31);
+
+// Elections Act 2017 section map (ECP consolidated text, as modified up to 5 Aug 2023)
+const ACT_RAW = `#I|Preliminary
+1|Short title, extent and commencement
+2|Definitions
+#II|Election Commission of Pakistan
+3|Procedure of the Commission
+4|Power to issue directions
+5|Assistance to the Commission
+6|Delegation of powers
+7|Power to requisition property
+8|Power of Commission to ensure fair election
+9|Power of the Commission to declare a poll void
+10|Power to punish for contempt
+11|Expenditure charged upon Federal Consolidated Fund
+12|Measures for training and public awareness
+13|Establishment of results management system
+14|Action Plan
+15|Complaints
+16|Commission to submit an annual report
+#III|Delimitation of Constituencies
+17|Commission to delimit constituencies
+18|Seats in the National Assembly and Provincial Assemblies
+19|Delimitation of constituencies
+20|Principles of delimitation
+21|Reports of Commission and list of constituencies
+22|Power of Commission to make amendment, alteration or modification in the final list of constituencies
+#IV|Electoral Rolls
+23|Preparation and computerization of electoral rolls
+24|Appointment of Registration Officers
+25|National Database and Registration Authority to transmit data
+26|Preparation of preliminary electoral rolls
+27|Place of residence
+28|Preliminary publication
+29|Appointment of Revising Authorities
+30|Period for lodging claims and objections
+31|Transfer of name from one electoral area to another
+32|Application by the Registration Officer for inclusion of name
+33|Enquiry into claims and objections
+34|Correction of electoral rolls
+35|Final publication
+36|Periodical revision of electoral roll
+37|Enrolment and correction other than periodical revision
+38|Preparation of rolls afresh
+39|No revision, correction or transfer after constituency called upon to elect
+40|Power of the Commission to modify electoral roll
+41|Maintenance of electoral rolls
+42|Duration of the electoral rolls
+43|Information regarding deaths
+44|Sharing of information with National Database and Registration Authority
+45|Enrolment only once
+46|Validity of electoral rolls not affected by any mistake
+47|Special measures for enrolment of women voters
+48|Enrolment of non-Muslims etc.
+48A|Status of Ahmadis etc. to remain unchanged
+49|Departure from normal procedure in exceptional circumstances
+#V|Conduct of Elections to the Assemblies
+50|Appointment of District Returning Officer
+51|Appointment of Returning Officer and Assistant Returning Officers
+52|Dates of appointments
+53|Presiding Officers and Polling Officers
+54|Duties of election officials
+55|Disciplinary proceedings
+56|Oath by election officials
+57|Notification of Election Programme
+58|Alteration in Election Programme
+59|Polling stations
+60|Nomination for election
+61|Deposits
+62|Scrutiny
+63|Appeal against scrutiny order
+64|Publication of List of candidates
+65|Withdrawal
+66|Candidate to file certificate of party affiliation
+67|Contested election and allotment of symbols
+68|List of contesting candidates
+69|One day poll
+70|Hours of the poll
+71|Printing of ballot papers
+72|Retirement from election
+72B|Effect of section 72A
+73|Death of a candidate after nomination
+74|Postponement under certain circumstances
+75|Uncontested election
+76|Election agent
+77|Polling agent
+78|Supply of ballot boxes
+79|Supply of final electoral rolls
+80|Supply of ballot papers
+81|Election by secret ballot
+82|Admission to the polling station
+83|Maintenance of order at the polling station
+84|Voting procedure
+85|Tendered Ballot Papers
+86|Challenge of voters
+87|Spoilt Ballot Papers
+88|Stopping of the poll
+89|Voting after close of poll
+90|Proceedings at the close of poll
+91|Statement about turnout of women voters
+92|Announcement of provisional results
+93|Postal ballot
+94|Voting by Overseas Pakistanis
+95|Consolidation of results
+96|Resealing of packets and supply of copies
+97|Equality of votes
+98|Declaration of results
+99|Documents to be retained by the Commission
+100|Public inspection of documents
+101|Order for production of documents
+102|Bye-elections
+103|Electronic voting and biometric verification
+#VI|Election to Reserved Seats in an Assembly
+104|Party lists for reserved seats
+#VII|Conduct of Election to the Senate
+105|Returning Officers and Polling Officers
+106|Functions of Returning Officer
+107|Notification for election
+108|Supply of list of voters
+109|Polling station
+110|Nomination for election
+111|Deposit
+112|Scrutiny
+113|Appeal against scrutiny order
+114|Publication of list of candidates
+115|Withdrawal
+116|Death of a candidate after nomination
+117|Postponement under certain circumstances
+118|Uncontested election
+119|Contested election
+120|Hours of poll
+121|Adjourned poll
+122|Voting procedure
+123|Proceedings at the close of poll
+124|Declaration of result of election
+125|Appeal against count
+126|Commission to have certain powers of a court
+127|Casual vacancy
+128|Extension of time for completion of election
+129|Term of office
+130|Vacancy in electoral college not to invalidate election
+131|Drawing of lots
+#VIII|Election Expenses and Statement of Assets and Liabilities
+132|Restriction on election expenses
+133|Bank account for election expenses
+134|Return of election expenses
+135|Inspection of returns
+136|Action relating to election expenses
+137|Submission of statement of assets and liabilities
+138|Publication of statement of assets and liabilities
+#IX|Election Disputes
+139|Election petition
+140|Appointment of Election Tribunals
+141|Powers of the Election Tribunal
+142|Presentation of petition
+143|Parties to the petition
+144|Contents of petition
+145|Procedure before the Election Tribunal
+146|Appearance before Election Tribunal
+147|Contents of reply
+148|Procedure before Election Tribunal for trial of petitions
+149|Amendment of petition
+150|Place of trial
+151|Power to transfer petition
+152|Advocate-General to assist the Election Tribunal
+153|Recrimination where seat is claimed
+154|Decision of the Election Tribunal
+155|Appeal against decision of Election Tribunal
+156|Ground for declaring election of returned candidate void
+157|Ground for declaring a person other than a returned candidate elected
+158|Ground for declaring election as a whole void
+159|Decision in case of equality of votes
+160|Other provisions relating to the Election Tribunal
+161|Withdrawal of petition
+162|Abatement on death of petitioner
+163|Death or withdrawal of respondent
+164|Failure of petitioner to appear
+165|Additional powers of Election Tribunal
+166|Order as to costs
+#X|Offences, Penalties and Procedures
+167|Corrupt practice
+168|Bribery
+169|Personation
+170|Undue influence
+171|Capturing a polling station or polling booth
+172|Tampering with papers
+173|Making or publishing a false statement or declaration
+174|Penalty for corrupt practice
+175|Illegal practice
+176|Disorderly conduct near polling station
+177|Canvassing in or near the polling station
+178|Interference with the secrecy of voting
+179|Adversely affecting the interests of candidate
+180|Regulation of publicity
+181|Prohibition of announcement of development schemes
+182|Prohibition of public meetings during certain period
+183|Penalty for illegal practice
+184|Violation of official duty in connection with election
+185|Failure to maintain secrecy
+186|Officials not to influence voters
+187|Assistance by Government servant
+188|Penalty for violation of official duty in connection with election
+189|Enrollment as voter for more than once
+190|Cognizance and trial
+190A|Certain offences cognizable
+191|Prosecution of offences by public officers
+192|Certain offences triable by Registration Officer
+193|Certain offences triable by authorized officers
+194|Powers of a Police Officer
+195|Information not to be divulged
+196|Offences punishable under Pakistan Penal Code
+197|Court to report convictions to the Commission
+198|Punishment not in derogation of any other liability
+199|Provisions of the Code to apply
+#XI|Political Parties
+200|Formation of political parties
+201|Constitution of political parties
+202|Enlistment of political parties
+203|Membership of political parties
+204|Membership fee contributions and donations
+205|Suspension or expulsion of a member
+206|Selection for elective offices
+207|Functioning of a political party
+208|Elections within a political party
+209|Certification by the political party
+210|Information about the sources of funds
+211|Campaign finance
+212|Dissolution of a political party
+213|Effects of dissolution of political party
+#XII|Allocation of Symbols
+214|List of election symbols
+215|Eligibility of party to obtain election symbol
+216|Application for allocation of symbol
+217|Allocation of symbols
+218|Symbols disputed by a political party
+#XIII|Conduct of Elections to the Local Governments
+219|Commission to conduct elections
+220|Electoral rolls
+221|Delimitation of local government constituencies
+222|Appointment of Delimitation Committee
+223|Appointment of Delimitation Authority
+224|Election officials and polling stations
+225|Appeal against scrutiny order
+226|Election against reserved seats
+227|Notification of election and a vacancy
+228|Bye-elections
+229|Application of provisions to local government election
+#XIV|Caretaker Government
+230|Functions of caretaker Government
+#XV|Miscellaneous
+231|Qualifications and disqualifications
+232|Qualifications and disqualifications
+233|Code of Conduct
+234|Monitoring of election campaign
+235|Absence of candidates not to invalidate acts
+236|Jurisdiction of courts barred
+237|Protection of actions taken in good faith
+238|Election observers
+239|Power to make rules
+240|Removal of difficulties
+241|Repeal`;
+const ACT = []; const CHAPTERS = []; let curCh = null;
+ACT_RAW.split('\n').forEach(l => { const [a, b] = l.split('|'); if (a[0] === '#') { curCh = { id: a.slice(1), title: b, secs: [] }; CHAPTERS.push(curCh); } else { const s = { n: a, h: b, ch: curCh.id, i: ACT.length }; ACT.push(s); curCh.secs.push(s); } });
+const secIdx = n => ACT.findIndex(s => s.n === String(n));
+
+// Chapter I-II detailed notes (verified against the ECP text)
+const ACT_NOTES = {
+  I: [
+    ['s.1', 'Extends to the whole of Pakistan. Comes into force at once.'],
+    ['aalim (s.2(i))', 'Muslim scholar: degree or sanad of at least 16 years of education recognised by HEC, and at least 20 years as teacher or researcher in Islam and Islamic law.'],
+    ['accredited (ia)', 'Authorised by the Commission (inserted 2023).'],
+    ['asset (v)', 'Property owned or held by a candidate or Member, and (2023) his spouse and dependent children.'],
+    ['bye-election (vi)', 'Election to fill a casual vacancy.'],
+    ['Code (viii)', 'Code of Criminal Procedure 1898 (Act V of 1898).'],
+    ['Commission (ix)', 'ECP constituted under Article 218.'],
+    ['Commissioner (x)', 'CEC appointed under Article 213; includes an Acting CEC under Article 217.'],
+    ['contesting candidate (xiii)', 'Validly nominated candidate who has not withdrawn.'],
+    ['election expenses (xv)', 'Spending before, during and after an election, but not the deposit under s.61 or s.111.'],
+    ['electoral area (xvi)', 'Rural: village or census block. Urban: ward or census block, else a mohallah or street. A census block is divided only in exceptional circumstances.'],
+    ['election official (xviii)', 'ECP officers, DRO, RO, ARO, PO, APO, Polling Officer, law-enforcement officials on election duty.'],
+    ['electoral roll (xx)', 'Includes rolls under the Electoral Rolls Act 1974.'],
+    ['loan (xxiv)', 'Obtained or written off on or after 31 December 1985.'],
+    ['Member (xxvi)', 'Member of an Assembly, the Senate or a local government.'],
+    ['population (xxix)', 'As per the last preceding census officially published.'],
+    ['provisional (xxxii)', 'Unofficial and not final.'],
+    ['technocrat (xxxix)', '16 years of education recognised by HEC, and at least 20 years post-qualification experience with a national or international record of achievement.'],
+    ['voter (xli)', 'Assembly or local govt: enrolled on the roll. Senate: for a Province, an MPA of that Province; for ICT seats, an MNA.'],
+  ],
+  II: [
+    ['s.3', 'ECP regulates its own procedure; acts despite a vacancy; majority decides. If 4 attend and split 2-2, or 3 attend and differ, the matter goes to the full Commission.'],
+    ['s.4', 'Directions and orders are enforceable throughout Pakistan as if issued by the High Court.'],
+    ['s.5', 'All executive authorities must assist. Judicial officers used in consultation with the Chief Justice of the High Court. From issue of the Election Programme until returned candidates are gazetted: no posting or transfer of election officials without ECP\'s written approval.'],
+    ['s.6', 'Delegation to CEC, members or officers. CEC appoints staff. Benches of two or more members (amended 2019).'],
+    ['s.7', 'Requisition of vehicles and vessels; never a candidate\'s vehicle. Owner disputing compensation applies to the Provincial Government within 30 days, then an arbitrator.'],
+    ['s.8', 'Stop polls at any stage; review an officer\'s order including rejection of a ballot paper; issue instructions for a fair election.'],
+    ['s.9', 'Declare a poll void for grave illegalities, including agreements restraining women. Women\'s turnout under 10% of votes polled lets ECP presume restraint. Act within 60 days of the returned candidate\'s publication (s.98). Appeal to the Supreme Court within 30 days.'],
+    ['s.10', 'Contempt power same as a High Court (Contempt of Court Ordinance 2003).'],
+    ['s.11', 'Expenses charged on the Federal Consolidated Fund (Article 81). CEC has full financial powers within the approved budget, including creating posts.'],
+    ['s.12', 'Training of election officials; voter awareness especially for women, non-Muslims, disabled and transgender persons.'],
+    ['s.13', 'Results management system. Presiding Officer sends a snapshot of the result to ECP and RO before the originals (s.90). If results are incomplete by 2:00 a.m., send what exists with reasons; complete results by 10:00 a.m. Results published with gender-disaggregated turnout.'],
+    ['s.14', 'Action Plan at least 4 months before a general election, 13 items (delimitation, rolls, parties, symbols, officials, polling stations, ballot papers, results system, technology, observers, tribunals, security, monitoring). Post-election review goes in the annual report.'],
+    ['s.15', 'Complaints within 7 days (amended 2023); not election disputes under Article 225. ECP decides within 30 days; can act on its own.'],
+    ['s.16', 'Annual report published within 90 days after the calendar year; governments lay it before Parliament and Provincial Assemblies within 60 days.'],
+  ],
+};
+const ACT_MCQ = [
+  ['Under section 1, the Elections Act 2017 extends to:', ['Federal areas only', 'The whole of Pakistan', 'All provinces except ICT', 'Pakistan and AJK'], 1],
+  ['An "aalim" needs a degree or sanad of at least how many years of education?', ['14', '15', '16', '18'], 2],
+  ['An "aalim" also needs how many years of teaching or research in Islam?', ['10', '15', '20', '25'], 2],
+  ['"Commission" in the Act means the ECP constituted under:', ['Article 213', 'Article 217', 'Article 218', 'Article 219'], 2],
+  ['"Code" in the Act refers to:', ['Pakistan Penal Code 1860', 'Code of Civil Procedure 1908', 'Code of Criminal Procedure 1898', 'Code of Conduct'], 2],
+  ['"Election expenses" do NOT include the deposit under:', ['Sections 61 and 111', 'Sections 60 and 110', 'Section 132', 'Section 98'], 0],
+  ['"Provisional" in the Act means:', ['Approved by the RO', 'Unofficial and not final', 'Final but unpublished', 'Temporary for 30 days'], 1],
+  ['Loans count if obtained or written off on or after:', ['14 Aug 1973', '31 Dec 1985', '1 Jan 1990', '31 Dec 2000'], 1],
+  ['A "technocrat" needs 16 years of education and how many years of post-qualification experience?', ['10', '15', '20', '25'], 2],
+  ['For Senate seats from a Province, a "voter" is:', ['Any registered voter', 'An MPA of that Province', 'An MNA', 'A Senator'], 1],
+  ['If 4 members attend and split equally (s.3), the matter goes to:', ['The CEC alone', 'The Supreme Court', 'The full Commission', 'A bench of two'], 2],
+  ['ECP directions under s.4 are executed as if issued by:', ['The Supreme Court', 'The High Court', 'The President', 'The Federal Government'], 1],
+  ['ECP benches under s.6(3), as amended 2019, comprise:', ['One or more members', 'Two or more members', 'Three or more members', 'All members'], 1],
+  ['A vehicle owner disputing compensation (s.7) applies within:', ['15 days', '30 days', '60 days', '90 days'], 1],
+  ['Women\'s turnout below ___ of votes polled lets ECP presume restraint (s.9):', ['5%', '10%', '15%', '33%'], 1],
+  ['Appeal against a s.9 declaration lies to the Supreme Court within:', ['15 days', '30 days', '45 days', '60 days'], 1],
+  ['ECP\'s contempt power (s.10) equals that of:', ['The Supreme Court', 'A High Court', 'A Sessions Court', 'An Election Tribunal'], 1],
+  ['If provisional results are incomplete at 2:00 a.m., complete results are due by:', ['6:00 a.m.', '8:00 a.m.', '10:00 a.m.', '12:00 noon'], 2],
+  ['The s.14 Action Plan must be ready at least ___ before a general election:', ['Two months', 'Three months', 'Four months', 'Six months'], 2],
+  ['Complaints under s.15 (amended 2023) are filed within:', ['Three days', 'Seven days', 'Fifteen days', 'Thirty days'], 1],
+  ['ECP publishes its annual report (s.16) within ___ days after the calendar year:', ['30', '60', '90', '120'], 2],
+];
+
+// Constitution of Pakistan: high-yield articles
+const CONST_RAW = `#Part I: Introductory
+1|The Republic and its territories
+2|Islam to be State religion
+2A|Objectives Resolution to form part of substantive provisions
+3|Elimination of exploitation
+4|Right of individuals to be dealt with in accordance with law
+5|Loyalty to State and obedience to Constitution and law
+6|High treason
+#Part II Ch 1: Fundamental Rights
+8|Laws inconsistent with or in derogation of fundamental rights to be void
+9|Security of person
+9A|Clean and healthy environment
+10|Safeguards as to arrest and detention
+10A|Right to fair trial
+11|Slavery, forced labour, etc. prohibited
+12|Protection against retrospective punishment
+13|Protection against double punishment and self-incrimination
+14|Inviolability of dignity of man, etc.
+15|Freedom of movement
+16|Freedom of assembly
+17|Freedom of association
+18|Freedom of trade, business or profession
+19|Freedom of speech
+19A|Right to information
+20|Freedom to profess religion and to manage religious institutions
+22|Safeguards as to educational institutions in respect of religion
+23|Provision as to property
+24|Protection of property rights
+25|Equality of citizens
+25A|Right to education
+26|Non-discrimination in respect of access to public places
+27|Safeguard against discrimination in services
+28|Preservation of language, script and culture
+#Part II Ch 2: Principles of Policy
+31|Islamic way of life
+32|Promotion of local Government institutions
+34|Full participation of women in national life
+36|Protection of minorities
+37|Promotion of social justice and eradication of social evils
+38|Promotion of social and economic well-being of the people
+40|Strengthening bonds with Muslim world and promoting international peace
+#Part III: The Federation
+41|The President
+44|Term of office of President
+45|President's power to grant pardon, etc.
+47|Removal or impeachment of President
+48|President to act on advice, etc.
+49|Chairman or Speaker to act as, or perform functions of, President
+50|Majlis-e-Shoora (Parliament)
+51|National Assembly
+52|Duration of National Assembly
+53|Speaker and Deputy Speaker of National Assembly
+58|Dissolution of National Assembly
+59|The Senate
+62|Qualifications for membership of Majlis-e-Shoora (Parliament)
+63|Disqualifications for membership of Majlis-e-Shoora (Parliament)
+63A|Disqualification on grounds of defection, etc.
+70|Introduction and passing of Bills
+73|Procedure with respect to Money Bills
+75|President's assent to Bills
+81|Expenditure charged upon Federal Consolidated Fund
+89|Power of President to promulgate Ordinances
+90|The Federal Government
+91|The Cabinet
+95|Vote of no-confidence against Prime Minister
+100|Attorney-General for Pakistan
+#Part IV: Provinces
+101|Appointment of Governor
+105|Governor to act on advice, etc.
+106|Constitution of Provincial Assemblies
+112|Dissolution of Provincial Assembly
+129|The Provincial Government
+130|The Cabinet
+136|Vote of no-confidence against Chief Minister
+140|Advocate-General
+140A|Local Government
+#Part V: Federation-Province relations
+142|Subject-matter of Federal and Provincial laws
+153|Council of Common Interests
+154|Functions and rules of procedure (CCI)
+155|Complaints as to interference with water supplies
+156|National Economic Council
+160|National Finance Commission
+#Part VII: The Judicature
+175|Establishment and jurisdiction of courts
+175A|Appointment of Judges to the Supreme Court, High Courts and the Federal Shariat Court
+176|Constitution of Supreme Court
+184|Original jurisdiction of Supreme Court
+185|Appellate jurisdiction of Supreme Court
+186|Advisory jurisdiction
+189|Decisions of Supreme Court binding on other Courts
+192|Constitution of High Court
+199|Jurisdiction of High Court
+203C|The Federal Shariat Court
+204|Contempt of Court
+209|Supreme Judicial Council
+#Part VIII: Elections
+213|Chief Election Commissioner
+214|Commissioner's oath of office
+215|Term of office of Commissioner and Members
+216|Commissioner and Members not to hold office of profit
+217|Acting Commissioner
+218|Election Commission
+219|Duties of Commission
+220|Executive authorities to assist Commission, etc.
+221|Officers and servants
+222|Electoral laws
+223|Bar against dual membership
+224|Time of election and bye-election
+224A|Resolution by Committee or Election Commission (caretakers)
+225|Election dispute
+226|Elections by secret ballot
+#Part IX: Islamic Provisions
+227|Provisions relating to the Holy Qur'an and Sunnah
+228|Composition, etc., of Islamic Council
+229|Reference by Majlis-e-Shoora (Parliament), etc., to Islamic Council
+230|Functions of Islamic Council
+#Part X: Emergency Provisions
+232|Proclamation of emergency on account of war, internal disturbance, etc.
+233|Power to suspend Fundamental Rights, etc., during emergency period
+234|Power to issue Proclamation in case of failure of constitutional machinery in a Province
+235|Proclamation in case of financial emergency
+#Part XI: Amendment of Constitution
+238|Amendment of Constitution
+239|Constitution amendment Bill
+#Part XII: Miscellaneous
+242|Public Service Commission
+243|Command of Armed Forces
+245|Functions of Armed Forces
+251|National language
+260|Definitions`;
+const CONST = []; const PARTS = []; let curP = null;
+CONST_RAW.split('\n').forEach(l => { const [a, b] = l.split('|'); if (a[0] === '#') { curP = { title: a.slice(1), arts: [] }; PARTS.push(curP); } else { const x = { n: a, h: b, p: curP.title }; CONST.push(x); curP.arts.push(x); } });
+const CONST_FACTS = [
+  ['Election Commission composition (Art 218)', 'Chief Election Commissioner plus four members, one from each province.', 'elec'],
+  ['General election timing (Art 224)', 'Within 60 days after the Assembly\'s term ends; within 90 days if it is dissolved.', 'elec'],
+  ['Term of CEC and members (Art 215)', 'Five years.', 'elec'],
+  ['Elections by secret ballot (Art 226)', 'All elections under the Constitution, other than those of the Prime Minister and Chief Ministers.', 'elec'],
+  ['Election disputes (Art 225)', 'Only by an election petition to the tribunal set up under law.', 'elec'],
+  ['Local government (Art 140A)', 'Each province must establish an elected local government system; ECP holds its elections.', 'elec'],
+  ['National Assembly seats (Art 51)', '336 in all: 266 general, 60 women, 10 non-Muslim.', 'parl'],
+  ['Senate seats (Art 59)', '96, after the FATA seats lapsed under the 25th Amendment.', 'parl'],
+  ['Constitution passed / enforced', 'Passed 10 April 1973; authenticated 12 April 1973; enforced 14 August 1973.', 'hist'],
+  ['Amending the Constitution (Art 239)', 'Two-thirds of the total membership of each House.', 'parl'],
+  ['Right to education (Art 25A)', 'Free and compulsory education for children aged 5 to 16 (added by the 18th Amendment).', 'rights'],
+];
+const AMENDMENTS = [
+  ['1st (1974)', 'Recognised Bangladesh; redrew Pakistan\'s territories in Art 1.'],
+  ['2nd (1974)', 'Defined the status of Ahmadis as non-Muslims.'],
+  ['8th (1985)', 'Gave the President power to dissolve the National Assembly under Art 58(2)(b).'],
+  ['13th (1997)', 'Removed Art 58(2)(b).'],
+  ['17th (2003)', 'Restored the President\'s dissolution power.'],
+  ['18th (2010)', 'Devolution: Concurrent List abolished; Art 58(2)(b) removed; NWFP renamed Khyber Pakhtunkhwa; Arts 10A, 19A, 25A added; Judicial Commission (175A); CCI strengthened.'],
+  ['19th (2011)', 'Changed the judicial appointment process after the Supreme Court\'s objections.'],
+  ['21st (2015)', 'Military courts for terrorism cases, with a sunset clause.'],
+  ['25th (2018)', 'Merged FATA with Khyber Pakhtunkhwa.'],
+  ['26th (Oct 2024)', 'Special Parliamentary Committee picks the Chief Justice from the three senior-most judges; fixed CJ term; constitutional benches; Art 9A clean environment.'],
+  ['27th (Nov 2025)', 'Created the Federal Constitutional Court; rewrote Art 243 to create the Chief of Defence Forces; President given lifetime immunity.'],
+];
+
+// Fact banks: [question, answer, tag]
+const ISL = [
+  ['Number of surahs in the Quran', '114', 'num'], ['Number of paras (juz) in the Quran', '30', 'num'], ['Number of ayat in Surah Al-Baqarah', '286', 'num'],
+  ['Longest surah of the Quran', 'Al-Baqarah', 'surah'], ['Shortest surah of the Quran', 'Al-Kawthar', 'surah'], ['Surah without Bismillah at its start', 'At-Tawbah', 'surah'],
+  ['Surah with Bismillah twice', 'An-Naml', 'surah'], ['First revelation came from Surah', 'Al-Alaq', 'surah'], ['Ayat al-Kursi is in Surah', 'Al-Baqarah', 'surah'],
+  ['First revelation was received in', 'Cave Hira', 'place'], ['First mosque built by the Prophet (PBUH)', 'Masjid Quba', 'place'], ['Earlier name of Madinah', 'Yathrib', 'place'],
+  ['Year of Hijrah', '622 CE', 'year'], ['Battle of Badr', '2 AH', 'ah'], ['Battle of Uhud', '3 AH', 'ah'], ['Battle of the Trench (Khandaq)', '5 AH', 'ah'],
+  ['Treaty of Hudaibiyah', '6 AH', 'ah'], ['Conquest of Khaybar', '7 AH', 'ah'], ['Conquest of Makkah', '8 AH', 'ah'], ['Battle of Tabuk', '9 AH', 'ah'],
+  ['Farewell Hajj', '10 AH', 'ah'], ['Fasting in Ramadan made obligatory', '2 AH', 'ah'], ['Change of Qibla', '2 AH', 'ah'],
+  ['First Caliph', 'Hazrat Abu Bakr', 'person'], ['Second Caliph', 'Hazrat Umar', 'person'], ['Third Caliph', 'Hazrat Usman', 'person'], ['Fourth Caliph', 'Hazrat Ali', 'person'],
+  ['First muezzin of Islam', 'Hazrat Bilal', 'person'], ['Quran was compiled in book form during the caliphate of', 'Hazrat Abu Bakr', 'person'], ['Scribe who led the Quran\'s compilation', 'Zaid bin Thabit', 'person'],
+  ['Standard copies of the Quran were sent out by', 'Hazrat Usman', 'person'], ['Angel of revelation', 'Jibrail', 'angel'], ['Angel who will blow the trumpet', 'Israfil', 'angel'],
+  ['Angel of death', 'Izrail', 'angel'], ['Angel of sustenance and rain', 'Mikail', 'angel'], ['Tawrat was revealed to', 'Hazrat Musa', 'prophet'],
+  ['Zabur was revealed to', 'Hazrat Dawud', 'prophet'], ['Injil was revealed to', 'Hazrat Isa', 'prophet'], ['Rate of Zakat on savings', '2.5%', 'pct'],
+  ['Day of Arafat in Hajj', '9 Dhul-Hijjah', 'date'], ['Number of pillars of Islam', '5', 'num'], ['Duration over which the Quran was revealed', '23 years', 'dur'],
+];
+const PAK = [
+  ['All-India Muslim League founded', '30 December 1906, Dhaka', 'ev'], ['Lahore Resolution passed', '23 March 1940', 'ev'], ['Allama Iqbal\'s Allahabad Address', '1930', 'yr'],
+  ['Simla Deputation', '1906', 'yr'], ['Lucknow Pact', '1916', 'yr'], ['Nehru Report', '1928', 'yr'], ['Jinnah\'s Fourteen Points', '1929', 'yr'], ['3rd June Plan', '1947', 'yr'],
+  ['Objectives Resolution passed', '12 March 1949', 'ev'], ['First Constitution of Pakistan enforced', '23 March 1956', 'ev'], ['Indus Waters Treaty signed', '1960', 'yr'],
+  ['Tashkent Declaration', '1966', 'yr'], ['Simla Agreement', '1972', 'yr'], ['Separation of East Pakistan', '16 December 1971', 'ev'], ['Nuclear tests at Chagai', '28 May 1998', 'ev'],
+  ['One Unit dissolved; Balochistan became a province', '1 July 1970', 'ev'], ['FATA merged with KP', '2018 (25th Amendment)', 'ev'], ['NWFP renamed Khyber Pakhtunkhwa', '2010 (18th Amendment)', 'ev'],
+  ['Mover of the Lahore Resolution', 'A.K. Fazlul Haq', 'person'], ['Writer of the national anthem', 'Hafeez Jalandhari', 'person'], ['Composer of the national anthem tune', 'Ahmed G. Chagla', 'person'],
+  ['Largest province by area', 'Balochistan', 'place'], ['Largest province by population', 'Punjab', 'place'], ['Gwadar was bought from', 'Oman (1958)', 'place'],
+  ['Reko Diq copper-gold deposit is in', 'Chagai, Balochistan', 'place'], ['Sui gas was discovered in', 'Dera Bugti, Balochistan (1952)', 'place'], ['Tarbela Dam is on the river', 'Indus', 'river'],
+  ['Mangla Dam is on the river', 'Jhelum', 'river'], ['Second highest peak in the world, in Pakistan', 'K2 (8,611 m)', 'place'], ['National animal', 'Markhor', 'sym'],
+  ['National bird', 'Chukar partridge', 'sym'], ['National flower', 'Jasmine', 'sym'], ['National tree', 'Deodar', 'sym'], ['Pakistan\'s first digital census', '2023', 'yr'],
+  ['CPEC was launched in', '2015', 'yr'], ['1973 Constitution enforced', '14 August 1973', 'ev'],
+];
+const GK = [
+  ['United Nations founded', '24 October 1945', 'date'], ['UN headquarters', 'New York', 'hq'], ['SAARC headquarters', 'Kathmandu', 'hq'], ['OIC headquarters', 'Jeddah', 'hq'],
+  ['SCO headquarters', 'Beijing', 'hq'], ['ECO headquarters', 'Tehran', 'hq'], ['WTO headquarters', 'Geneva', 'hq'], ['WHO headquarters', 'Geneva', 'hq'],
+  ['IMF headquarters', 'Washington, D.C.', 'hq'], ['ASEAN secretariat', 'Jakarta', 'hq'], ['NATO headquarters', 'Brussels', 'hq'], ['UNESCO headquarters', 'Paris', 'hq'],
+  ['International Court of Justice seat', 'The Hague', 'hq'], ['Interpol headquarters', 'Lyon', 'hq'], ['Capital of Australia', 'Canberra', 'cap'], ['Capital of Canada', 'Ottawa', 'cap'],
+  ['Capital of Turkey', 'Ankara', 'cap'], ['Capital of Brazil', 'Brasília', 'cap'], ['Capital of Nigeria', 'Abuja', 'cap'], ['Capital of Myanmar', 'Naypyidaw', 'cap'],
+  ['Capital of Kazakhstan', 'Astana', 'cap'], ['Currency of Japan', 'Yen', 'cur'], ['Currency of Bangladesh', 'Taka', 'cur'], ['Currency of Afghanistan', 'Afghani', 'cur'],
+  ['Currency of China', 'Renminbi (Yuan)', 'cur'], ['Largest ocean', 'Pacific', 'geo'], ['Longest river', 'Nile', 'geo'], ['Largest hot desert', 'Sahara', 'geo'],
+  ['Largest country by area', 'Russia', 'geo'], ['Smallest country', 'Vatican City', 'geo'], ['Largest planet', 'Jupiter', 'sci'], ['Planet closest to the Sun', 'Mercury', 'sci'],
+  ['Chemical symbol of gold', 'Au', 'sym'], ['Chemical symbol of iron', 'Fe', 'sym'], ['Chemical symbol of sodium', 'Na', 'sym'], ['Chemical symbol of lead', 'Pb', 'sym'],
+  ['Deficiency of vitamin C causes', 'Scurvy', 'sci'], ['Deficiency of vitamin D causes', 'Rickets', 'sci'], ['Insulin is made in the', 'Pancreas', 'sci'],
+  ['Penicillin discovered by', 'Alexander Fleming', 'person'], ['World Wide Web invented by', 'Tim Berners-Lee', 'person'], ['pH of pure water', '7', 'sci'],
+];
+const CA = [
+  ['Islamabad local government polling day (ECP schedule)', '20 December 2026', 'date'],
+  ['Window ECP agreed for Punjab local government elections', '15 Dec 2026 to 15 Jan 2027', 'date'],
+  ['ECP\'s target to finish reviewing the Elections Act and Rules', 'December 2026', 'date'],
+  ['Chief Election Commissioner', 'Sikandar Sultan Raja', 'person'],
+  ['Last date to apply for the AEC (BS-17) post', '31 December 2026', 'date'],
+  ['TIME Person of the Year 2026', 'Dario Amodei', 'person'],
+  ['Amount of Chinese loans Pakistan rejected (Dec 2026)', 'About $300 million', 'num'],
+  ['Where Pakistan challenged India\'s Indus Treaty position (Dec 2026)', 'Abu Dhabi', 'place'],
+  ['Shab-e-Meraj date', '5 January 2027', 'date'],
+  ['Constitutional amendment that created the Federal Constitutional Court', '27th Amendment (2025)', 'amend'],
+  ['Constitutional amendment that set up constitutional benches', '26th Amendment (2024)', 'amend'],
+];
+const WORDS = `Abate|to lessen|subside|intensify
+Aberration|departure from the normal|anomaly|norm
+Abstain|to refrain|refrain|indulge
+Acrimony|bitterness|rancour|goodwill
+Adamant|refusing to change|unyielding|flexible
+Affluent|wealthy|prosperous|poor
+Alleviate|to make less severe|ease|aggravate
+Ambiguous|open to more than one meaning|vague|clear
+Ameliorate|to improve|better|worsen
+Amicable|friendly|cordial|hostile
+Apathy|lack of interest|indifference|enthusiasm
+Arbitrary|based on whim|random|reasoned
+Ardent|passionate|fervent|indifferent
+Astute|shrewd|sharp|naive
+Audacious|bold|daring|timid
+Austere|severe, plain|stern|lavish
+Banal|dull, unoriginal|trite|original
+Belligerent|aggressive|hostile|peaceable
+Benevolent|kind|charitable|malevolent
+Brevity|shortness|conciseness|verbosity
+Candid|frank|forthright|evasive
+Capricious|unpredictable|fickle|steady
+Clandestine|secret|covert|open
+Cogent|convincing|compelling|weak
+Complacent|smugly satisfied|self-satisfied|alert
+Concur|to agree|agree|dissent
+Conspicuous|easily seen|noticeable|hidden
+Credulous|too ready to believe|gullible|sceptical
+Cryptic|mysterious|obscure|plain
+Dearth|shortage|scarcity|abundance
+Deference|respect|regard|disrespect
+Deleterious|harmful|damaging|beneficial
+Diligent|hard-working|industrious|lazy
+Discreet|careful in speech|tactful|indiscreet
+Disparity|inequality|gap|parity
+Divulge|to reveal|disclose|conceal
+Eloquent|fluent, persuasive|articulate|inarticulate
+Elusive|hard to catch|evasive|attainable
+Embezzle|to steal entrusted money|misappropriate|safeguard
+Eminent|famous, respected|distinguished|obscure
+Ephemeral|short-lived|transient|permanent
+Equitable|fair|just|unfair
+Eradicate|to remove completely|eliminate|establish
+Exacerbate|to make worse|aggravate|alleviate
+Exonerate|to clear of blame|acquit|convict
+Expedite|to speed up|hasten|delay
+Fallacy|false belief|misconception|truth
+Feasible|possible|practicable|impossible
+Fervent|intense|ardent|cool
+Frugal|thrifty|economical|extravagant
+Futile|useless|vain|effective
+Gregarious|sociable|outgoing|reserved
+Hamper|to hinder|obstruct|help
+Haughty|arrogant|proud|humble
+Immaculate|spotless|pristine|dirty
+Impartial|unbiased|neutral|biased
+Impeccable|faultless|flawless|defective
+Imminent|about to happen|impending|distant
+Incessant|non-stop|constant|intermittent
+Indigenous|native|local|foreign
+Inevitable|unavoidable|certain|avoidable
+Integrity|honesty|probity|dishonesty
+Jeopardy|danger|peril|safety
+Judicious|wise|prudent|foolish
+Lethargic|sluggish|listless|energetic
+Lucid|clear|intelligible|confusing
+Magnanimous|generous in spirit|noble|petty
+Malevolent|wishing harm|malicious|benevolent
+Meticulous|very careful|scrupulous|careless
+Mitigate|to reduce severity|lessen|intensify
+Nefarious|wicked|villainous|virtuous
+Novice|beginner|learner|expert
+Obsolete|out of use|outdated|current
+Obstinate|stubborn|headstrong|compliant
+Ominous|threatening|menacing|auspicious
+Opulent|luxurious|lavish|plain
+Paramount|supreme|foremost|minor
+Pragmatic|practical|realistic|idealistic
+Precarious|unstable|risky|secure
+Prudent|cautious|judicious|reckless
+Rectify|to correct|remedy|spoil
+Redundant|unnecessary|superfluous|essential
+Relinquish|to give up|surrender|retain
+Resilient|recovering quickly|tough|fragile
+Reticent|reserved|taciturn|talkative
+Scrutinize|to examine closely|inspect|overlook
+Spurious|false|fake|genuine
+Stringent|strict|rigorous|lenient
+Superfluous|excessive|surplus|necessary
+Tenacious|persistent|determined|irresolute
+Transparent|open, clear|candid|opaque
+Trivial|unimportant|petty|significant
+Ubiquitous|everywhere|pervasive|rare
+Unanimous|fully agreed|united|divided
+Vehement|forceful|intense|mild
+Verbose|wordy|long-winded|concise
+Vindicate|to clear of blame|exonerate|incriminate
+Volatile|unstable|explosive|stable
+Wane|to decrease|decline|wax
+Zealous|eager|enthusiastic|apathetic`.split('\n').map(l => l.split('|'));
+const GRAMMAR = [
+  ['He has been working here ___ 2019.', ['for', 'since', 'from', 'by'], 1], ['Neither the minister nor his advisers ___ present.', ['was', 'were', 'is', 'has been'], 1],
+  ['She is senior ___ me.', ['than', 'from', 'to', 'of'], 2], ['I prefer tea ___ coffee.', ['than', 'to', 'over', 'from'], 1],
+  ['Find the error: "One of my friends live in Quetta."', ['One', 'friends', 'live', 'in'], 2], ['Passive of "The commission announced the schedule.":', ['The schedule is announced by the commission.', 'The schedule was announced by the commission.', 'The schedule has been announced.', 'The commission was announced.'], 1],
+  ['Indirect speech: He said, "I am busy."', ['He said that I am busy.', 'He said that he is busy.', 'He said that he was busy.', 'He told that he was busy.'], 2],
+  ['"A bolt from the blue" means:', ['A storm', 'A complete surprise', 'A bright idea', 'Good luck'], 1], ['"To bell the cat" means:', ['To trap someone', 'To take a risk for others', 'To make noise', 'To tell a secret'], 1],
+  ['Correct spelling:', ['Accomodation', 'Acommodation', 'Accommodation', 'Acomodation'], 2], ['The jury ___ divided in their opinions.', ['is', 'are', 'was', 'has'], 1],
+  ['Each of the candidates ___ a symbol.', ['have', 'has', 'are having', 'were'], 1], ['He insisted ___ seeing the officer.', ['to', 'for', 'on', 'at'], 2],
+  ['She is good ___ mathematics.', ['in', 'at', 'on', 'with'], 1], ['The news ___ true.', ['are', 'is', 'were', 'have been'], 1],
+  ['"To burn the midnight oil" means:', ['To waste fuel', 'To work late into the night', 'To start a fire', 'To celebrate'], 1], ['"A white elephant" is:', ['A rare animal', 'A costly, useless possession', 'A peace symbol', 'A pale person'], 1],
+  ['"At the eleventh hour" means:', ['At 11 o\'clock', 'At the last moment', 'Too early', 'Never'], 1], ['Correct spelling:', ['Occurence', 'Occurrence', 'Ocurrence', 'Occurance'], 1],
+  ['Correct spelling:', ['Embarass', 'Embarrass', 'Embaras', 'Emberrass'], 1], ['If I ___ you, I would apply today.', ['am', 'was', 'were', 'be'], 2],
+  ['He died ___ cholera.', ['from', 'of', 'by', 'with'], 1], ['She has lived here ___ ten years.', ['since', 'from', 'for', 'by'], 2],
+  ['Passive of "They will hold the election.":', ['The election will be held.', 'The election would be held.', 'The election is held.', 'The election will held.'], 0],
+  ['Antonym of "Transparent":', ['Clear', 'Opaque', 'Bright', 'Open'], 1], ['"To call a spade a spade" means:', ['To dig', 'To speak plainly', 'To insult', 'To play cards'], 1],
+  ['Choose the correct sentence:', ['He did not knew it.', 'He did not know it.', 'He not knew it.', 'He does not knew it.'], 1], ['The book ___ on the table since morning.', ['is lying', 'has been lying', 'lay', 'lies'], 1],
+  ['Hardly had he arrived ___ it started raining.', ['than', 'when', 'then', 'as'], 1], ['Indirect: She said, "Where is the office?"', ['She asked where was the office.', 'She asked where the office was.', 'She said where the office is.', 'She asked where is the office.'], 1],
+];
+const ESSAY_TOPICS = ['Electoral reforms and public trust in elections', 'Women\'s political participation and the voter gender gap', 'Technology in elections: EVMs, result transmission and misinformation', 'Democracy and the balance between institutions', 'Devolution after the 18th Amendment: promise and practice', 'Local government: the missing tier of democracy', 'Balochistan: development, representation and trust', 'Pakistan\'s youth bulge: dividend or disaster', 'Climate change and governance in Pakistan', 'Economic sovereignty and debt dependence', 'Social media and political polarisation', 'Education emergency in Pakistan', 'Population growth and resource stress', 'Water security and the Indus basin', 'Rule of law as the foundation of development', 'Accountability without witch-hunts', 'Federalism and inter-provincial harmony', 'Terrorism and national security in a changing region', 'CPEC and regional connectivity', 'Artificial intelligence and the future of work in Pakistan', 'Freedom of expression and its limits', 'Corruption: causes and cures', 'Pakistan\'s foreign policy in a multipolar world', 'Health care as a fundamental right', 'Urbanisation and the crisis of cities', 'Gender equality and economic growth', 'Civil service reform', 'Tax reform and the informal economy', 'Food security in Pakistan', 'The role of the judiciary in a democracy'];
+
+/* ================= PLAN ================= */
+const W = [
+  { t: 'Foundations', act: [['I', 1, 2, 'Chapter I: definitions (s.1-2)'], ['II', 3, 10, 'Chapter II: Commission powers (s.3-10)'], ['II', 11, 22, 'Chapter II-III: s.11-22 (results, action plan, delimitation)']], con: [['1', '6', 'Articles 1-6 (Introductory)'], ['8', '28', 'Fundamental Rights (Arts 8-28)'], ['31', '40', 'Principles of Policy (Arts 29-40)']] },
+  { t: 'Electoral rolls and the President', act: [['IV', 23, 35, 'Electoral rolls s.23-35'], ['IV', 36, 49, 'Electoral rolls s.36-49'], ['V', 50, 68, 'Conduct of elections s.50-68']], con: [['41', '49', 'The President (Arts 41-49)'], ['50', '63A', 'Parliament (Arts 50-63A)'], ['70', '100', 'Legislation and Federal Govt (Arts 70-100)']] },
+  { t: 'Polling day and provinces', act: [['V', 69, 90, 'Polling s.69-90'], ['V', 91, 103, 'Results and bye-elections s.91-103'], ['VI', 104, 104, 'Reserved seats s.104 + review of Ch IV-V']], con: [['101', '140A', 'Provinces (Arts 101-140A)'], ['142', '160', 'Federation-Province relations'], ['142', '160', 'Revision: CCI, NEC, NFC']] },
+  { t: 'Senate, money and parties', act: [['VII', 105, 131, 'Senate elections s.105-131'], ['VIII', 132, 138, 'Expenses, assets s.132-138'], ['XI', 200, 218, 'Parties and symbols s.200-218']], con: [['175', '186', 'Supreme Court (Arts 175-186)'], ['189', '209', 'High Courts, FSC, SJC'], ['175', '209', 'Revision: judiciary + 26th/27th']] },
+  { t: 'Disputes, offences and elections articles', act: [['IX', 139, 166, 'Election disputes s.139-166'], ['X', 167, 199, 'Offences s.167-199'], ['XIII', 219, 241, 'Local govt, caretaker, misc s.219-241']], con: [['213', '226', 'Elections (Arts 213-226)'], ['227', '235', 'Islamic and emergency provisions'], ['238', '260', 'Amendment, armed forces, misc']] },
+  { t: 'Amendments and Act revision', act: [['I', 1, 49, 'Revision pass 1: Ch I-IV'], ['V', 50, 138, 'Revision pass 1: Ch V-VIII'], ['IX', 139, 241, 'Revision pass 1: Ch IX-XV']], con: [['AM', 'AM', 'Constitutional amendments 1st-27th'], ['213', '226', 'Elections articles drill'], ['1', '260', 'Full article finder drill']] },
+  { t: 'Weak spots and current affairs', act: [['ALL', 1, 241, 'Section finder: full Act'], ['ALL', 1, 241, 'Chapter I-II MCQs + section finder'], ['ALL', 1, 241, 'Section finder: weakest chapter']], con: [['1', '260', 'Article finder drill'], ['AM', 'AM', 'Amendments drill'], ['213', '226', 'Elections articles drill']] },
+  { t: 'Act revision pass 2', act: [['I', 1, 103, 'Pass 2: section numbers Ch I-V'], ['VI', 104, 199, 'Pass 2: Ch VI-X'], ['XI', 200, 241, 'Pass 2: Ch XI-XV']], con: [['1', '100', 'Article finder 1-100'], ['101', '209', 'Article finder 101-209'], ['213', '260', 'Article finder 213-260']] },
+  { t: 'Mixed timed practice', act: [['ALL', 1, 241, 'Section finder: full Act'], ['ALL', 1, 241, 'Section finder: full Act'], ['ALL', 1, 241, 'Section finder: full Act']], con: [['1', '260', 'Article finder drill'], ['AM', 'AM', 'Amendments drill'], ['1', '260', 'Article finder drill']] },
+  { t: 'Final week: light and sharp', act: [['ALL', 1, 241, 'Light revision: error log'], ['ALL', 1, 241, 'Light revision: Chapter II numbers'], ['ALL', 1, 241, 'Light revision: section finder']], con: [['213', '226', 'Elections articles'], ['1', '260', 'Article finder'], ['AM', 'AM', 'Amendments']] },
+];
+const ROT = { 1: ['eng', 'English: vocabulary + grammar'], 2: ['isl', 'Islamiat'], 3: ['pak', 'Pakistan Affairs'], 4: ['eng', 'English: vocabulary + grammar'], 5: ['gk', 'General Knowledge'], 6: ['isl', 'Islamiat + Pakistan Affairs review'] };
+const dayDate = i => new Date(START.getFullYear(), START.getMonth(), START.getDate() + i);
+const fmt = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const todayIdx = () => { const n = new Date(); const t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((t - START) / 86400000); };
+
+function planFor(i) {
+  const d = dayDate(i), wd = d.getDay(), wk = Math.min(Math.floor(i / 7), W.length - 1), w = W[wk];
+  const tasks = [];
+  if (i >= 0 && d <= APPLY) tasks.push({ id: 'apply', t: 'Check your AEC application is submitted', d: 'jobs.ecp.gov.pk, Job ID B-2026-010. Last date 31 Dec 2026. Untick tomorrow if not done.', m: 5 });
+  if (wd === 0) {
+    tasks.push(i >= 28 ? { id: 'mock', t: 'Full mock test: 100 questions, 90 minutes', d: 'Practice tab, Full mock. Log your score.', go: ['quiz', 'mock'], m: 90 } : { id: 'sec', t: 'Weekly section test: 40 questions', d: 'Mixed test on this week\'s law, IQ and rotation subjects.', go: ['quiz', 'weekly'], m: 40 });
+    if (i >= 14) tasks.push({ id: 'essay', t: 'Timed essay: 1,500 words in 2 hours', d: 'Learn tab, Essay. Pick a topic and start the timer.', go: ['learn', 'essay'], m: 120 });
+    tasks.push({ id: 'review', t: 'Weekly review: redo every question in your error log', d: 'Progress tab, Error log.', go: ['tab', 'progress'], m: 20 });
+    tasks.push({ id: 'ca', t: 'Current affairs: write your weekly one-page note', d: 'Learn tab, Current affairs. Add the week\'s items.', go: ['learn', 'ca'], m: 30 });
+    return { d, wk, w, tasks };
+  }
+  const actDay = wd % 2 === 1; // Mon, Wed, Fri
+  const slot = Math.floor((wd - 1) / 2);
+  if (actDay) { const a = w.act[slot]; tasks.push({ id: 'law', t: 'Elections Act: ' + a[3], d: 'Read the sections in the Act PDF, then study the map and drill the section finder.', go: ['act', a[1], a[2]], m: 75 }); }
+  else { const c = w.con[slot]; tasks.push({ id: 'law', t: 'Constitution: ' + c[2], d: c[0] === 'AM' ? 'Learn the amendments list, then drill it.' : 'Learn the articles, then drill the article finder.', go: ['con', c[0], c[1]], m: 75 }); }
+  tasks.push({ id: 'iq', t: 'IQ: 30 questions in 30 minutes', d: 'Practice tab generates a fresh set each time.', go: ['quiz', 'iq'], m: 30 });
+  tasks.push({ id: 'ca', t: 'Current affairs: 30 minutes of Dawn or Tribune', d: 'Add at least 2 items to your current affairs log.', go: ['learn', 'ca'], m: 30 });
+  const r = ROT[wd]; tasks.push({ id: 'rot', t: r[1], d: 'Study the notes, then take the quiz.', go: ['learn', r[0]], m: 45 });
+  tasks.push({ id: 'quiz', t: 'Today\'s quiz: 25 questions on today\'s material', d: 'Mix of today\'s law range, IQ and the rotation subject.', go: ['quiz', 'daily'], m: 15 });
+  return { d, wk, w, tasks };
+}
+
+/* ================= STORE ================= */
+const KEY = 'aec-prep-v1';
+let S = { done: {}, checks: {}, notes: {}, scores: [], errors: [], caLog: [], essays: [], lastBackup: 0 };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+
+/* ================= HELPERS ================= */
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); } kids.flat().forEach(c => { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); }); return e; };
+const view = document.getElementById('view');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function mcq(q, correct, wrongs, cat, ex) { const opts = shuffle([correct, ...pick([...new Set(wrongs.filter(w => w !== correct))], 3)]); return { q, opts, a: opts.indexOf(correct), cat, ex }; }
+function numOpts(q, ans, cat, ex, unit = '') { const set = new Set([ans]); const steps = [1, 2, 3, 4, 5, 10, -1, -2, -3, -5, -10]; let k = 0; while (set.size < 4 && k < 40) { const s = steps[rnd(0, steps.length - 1)] * Math.max(1, Math.round(Math.abs(ans) / 20)); set.add(ans + s); k++; } const opts = shuffle([...set].map(v => v + unit)); return { q, opts, a: opts.indexOf(ans + unit), cat, ex }; }
+
+/* ================= QUESTION GENERATORS ================= */
+function actQ(from = 1, to = 241) {
+  const lo = secIdx(from) < 0 ? 0 : secIdx(from), hi = secIdx(to) < 0 ? ACT.length - 1 : secIdx(to); const pool = ACT.slice(lo, hi + 1).filter(s => s.n !== '2');
+  const s = pool[rnd(0, pool.length - 1)];
+  if (Math.random() < 0.5) { const near = ACT.slice(Math.max(0, s.i - 6), s.i + 7).filter(x => x !== s).map(x => 'Section ' + x.n); return mcq(`Which section of the Elections Act 2017 deals with "${s.h}"?`, 'Section ' + s.n, near, 'Elections Act', `Chapter ${s.ch}`); }
+  const near = ACT.slice(Math.max(0, s.i - 8), s.i + 9).filter(x => x !== s && x.h !== s.h).map(x => x.h); return mcq(`Section ${s.n} of the Elections Act 2017 deals with:`, s.h, near, 'Elections Act', `Chapter ${s.ch}`);
+}
+function actMcqQ() { const [q, o, a] = ACT_MCQ[rnd(0, ACT_MCQ.length - 1)]; return mcq(q, o[a], o, 'Elections Act'); }
+const artIdx = n => CONST.findIndex(x => x.n === String(n));
+function conQ(from = '1', to = '260') {
+  if (from === 'AM') { const [k, v] = AMENDMENTS[rnd(0, AMENDMENTS.length - 1)]; return Math.random() < 0.5 ? mcq(`Which amendment: ${v}`, k, AMENDMENTS.map(x => x[0]), 'Constitution') : mcq(`The ${k} Amendment did what?`, v, AMENDMENTS.map(x => x[1]), 'Constitution'); }
+  if (Math.random() < 0.2) { const [q, a] = CONST_FACTS[rnd(0, CONST_FACTS.length - 1)]; return mcq(q + '?', a, CONST_FACTS.map(x => x[1]), 'Constitution'); }
+  let lo = artIdx(from), hi = artIdx(to); if (lo < 0) lo = 0; if (hi < 0) hi = CONST.length - 1; const pool = CONST.slice(lo, hi + 1); const x = pool[rnd(0, pool.length - 1)]; const i = CONST.indexOf(x);
+  const near = CONST.slice(Math.max(0, i - 6), i + 7).filter(y => y !== x);
+  return Math.random() < 0.5 ? mcq(`Which Article of the Constitution deals with "${x.h}"?`, 'Article ' + x.n, near.map(y => 'Article ' + y.n), 'Constitution', x.p) : mcq(`Article ${x.n} of the Constitution deals with:`, x.h, near.map(y => y.h), 'Constitution', x.p);
+}
+function factQ(bank, cat) { const [q, a, t] = bank[rnd(0, bank.length - 1)]; const same = bank.filter(x => x[2] === t).map(x => x[1]); const w = same.length >= 4 ? same : bank.map(x => x[1]); return mcq(q + '?', a, w, cat); }
+function engQ() { const r = Math.random(); if (r < 0.35) { const [q, o, a] = GRAMMAR[rnd(0, GRAMMAR.length - 1)]; return mcq(q, o[a], o, 'English'); } const w = WORDS[rnd(0, WORDS.length - 1)]; const k = rnd(1, 3); const lab = ['', 'Meaning of', 'Synonym of', 'Antonym of'][k]; return mcq(`${lab} "${w[0]}":`, w[k], WORDS.map(x => x[k]), 'English'); }
+function iqQ() {
+  const g = rnd(0, 13);
+  switch (g) {
+    case 0: { const a = rnd(2, 20), d = rnd(3, 12); const s = [0, 1, 2, 3, 4].map(i => a + i * d); return numOpts(`${s.join(', ')}, ?`, a + 5 * d, 'IQ', `add ${d} each time`); }
+    case 1: { const a = rnd(2, 5), r = rnd(2, 3); const s = [0, 1, 2, 3].map(i => a * r ** i); return numOpts(`${s.join(', ')}, ?`, a * r ** 4, 'IQ', `multiply by ${r}`); }
+    case 2: { const a = rnd(1, 6), d = rnd(1, 3); let v = a, s = [a]; for (let i = 1; i < 5; i++) { v += d * i; s.push(v); } return numOpts(`${s.join(', ')}, ?`, v + d * 5, 'IQ', `gaps grow by ${d}`); }
+    case 3: { const b = rnd(1, 6); const s = [0, 1, 2, 3, 4].map(i => (b + i) ** 2); return numOpts(`${s.join(', ')}, ?`, (b + 5) ** 2, 'IQ', 'consecutive squares'); }
+    case 4: { const p = [5, 10, 15, 20, 25, 30, 40, 60, 75][rnd(0, 8)], n = rnd(2, 30) * 20; return numOpts(`${p}% of ${n} = ?`, n * p / 100, 'IQ', `${n} × ${p}/100`); }
+    case 5: { const P = rnd(2, 20) * 1000, r = rnd(2, 12), t = rnd(2, 5); return numOpts(`Simple interest on Rs ${P.toLocaleString()} at ${r}% a year for ${t} years (Rs)?`, P * r * t / 100, 'IQ', 'P × R × T / 100'); }
+    case 6: { const v = [36, 54, 72, 90, 108][rnd(0, 4)], t = rnd(5, 20); return numOpts(`A train at ${v} km/h passes a pole in ${t} seconds. Its length in metres?`, v * 5 / 18 * t, 'IQ', `${v} km/h = ${v * 5 / 18} m/s`); }
+    case 7: { const pairs = [[10, 15, 6], [12, 24, 8], [20, 30, 12], [6, 12, 4], [15, 30, 10], [12, 36, 9], [20, 20, 10]]; const [a, b, c] = pairs[rnd(0, pairs.length - 1)]; return numOpts(`A does a job in ${a} days, B in ${b} days. Together they take how many days?`, c, 'IQ', `1/${a} + 1/${b} = 1/${c}`); }
+    case 8: { const x = rnd(2, 7), y = rnd(2, 9); if (x === y) return iqQ(); const k = rnd(3, 12), tot = (x + y) * k; return numOpts(`${tot} is divided in the ratio ${x}:${y}. The larger part is?`, Math.max(x, y) * k, 'IQ', `${tot} ÷ ${x + y} × ${Math.max(x, y)}`); }
+    case 9: { const base = rnd(10, 40), d = rnd(2, 8); const s = [0, 1, 2, 3, 4].map(i => base + i * d); return numOpts(`Average of ${s.join(', ')} = ?`, base + 2 * d, 'IQ', 'equally spaced: the middle value'); }
+    case 10: { const c = rnd(4, 20) * 100, p = [5, 10, 12, 15, 20, 25][rnd(0, 5)]; return numOpts(`Bought for Rs ${c}, sold for Rs ${c * (100 + p) / 100}. Profit %?`, p, 'IQ', 'profit ÷ cost × 100', ''); }
+    case 11: { const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']; const s = rnd(0, 6), n = rnd(10, 100); return mcq(`Today is ${days[s]}. What day will it be ${n} days from now?`, days[(s + n) % 7], days, 'IQ', `${n} mod 7 = ${n % 7}`); }
+    case 12: { const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const st = rnd(0, 8), d = rnd(1, 3); const s = [0, 1, 2, 3].map(i => L[st + i * d]); const ans = L[st + 4 * d]; return mcq(`${s.join(', ')}, ?`, ans, L.slice(Math.max(0, st + 4 * d - 3), st + 4 * d + 4).split(''), 'IQ', `+${d} letters`); }
+    default: { const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const words = ['VOTE', 'POLL', 'SEAT', 'LAW', 'RULE', 'ROLL', 'CASE', 'BENCH']; const w = words[rnd(0, words.length - 1)], k = rnd(1, 3); const enc = (x, kk) => x.split('').map(c => L[(L.indexOf(c) + kk + 26) % 26]).join(''); const w2 = words.filter(x => x !== w)[rnd(0, words.length - 2)]; return mcq(`If ${w} is coded ${enc(w, k)}, how is ${w2} coded?`, enc(w2, k), [enc(w2, k + 1), enc(w2, k - 1), enc(w2, -k), enc(w2, k + 2)], 'IQ', `each letter +${k}`); }
+  }
+}
+function lawGen(go) { if (!go) return actQ(); if (go[0] === 'act') return Math.random() < 0.25 && go[1] <= 16 ? actMcqQ() : actQ(go[1], go[2]); return conQ(go[1], go[2]); }
+const rotGen = { eng: engQ, isl: () => factQ(ISL, 'Islamiat'), pak: () => factQ(PAK, 'Pakistan Affairs'), gk: () => factQ(GK, 'General Knowledge') };
+function build(kind, ctx) {
+  const qs = []; const add = (n, f) => { for (let i = 0; i < n; i++) qs.push(f()); };
+  if (kind === 'daily') { const p = planFor(ctx); const law = p.tasks.find(t => t.id === 'law'); const r = ROT[p.d.getDay()] || ['eng']; add(12, () => lawGen(law && law.go)); add(6, iqQ); add(7, rotGen[r[0]]); }
+  else if (kind === 'weekly') { const p = planFor(ctx); add(8, () => actQ(p.w.act[0][1], p.w.act[2][2])); add(8, () => conQ(p.w.con[0][0], p.w.con[2][1])); add(10, iqQ); add(6, engQ); add(4, () => factQ(ISL, 'Islamiat')); add(4, () => factQ(PAK, 'Pakistan Affairs')); }
+  else if (kind === 'mock') { add(10, engQ); add(10, () => factQ(ISL, 'Islamiat')); add(10, () => factQ(CA, 'Current Affairs')); add(10, () => factQ(PAK, 'Pakistan Affairs')); add(10, () => factQ(GK, 'General Knowledge')); add(15, iqQ); add(15, () => conQ()); add(14, () => actQ()); add(6, actMcqQ); }
+  else if (kind === 'iq') add(30, iqQ);
+  else if (kind === 'act') add(20, () => actQ(ctx[0], ctx[1]));
+  else if (kind === 'actmcq') shuffle(ACT_MCQ).forEach(([q, o, a]) => qs.push(mcq(q, o[a], o, 'Elections Act')));
+  else if (kind === 'con') add(20, () => conQ(ctx[0], ctx[1]));
+  else if (kind === 'eng') add(20, engQ);
+  else if (kind === 'isl') add(20, rotGen.isl); else if (kind === 'pak') add(20, rotGen.pak); else if (kind === 'gk') add(20, rotGen.gk); else if (kind === 'ca') add(10, () => factQ(CA, 'Current Affairs'));
+  else if (kind === 'errors') S.errors.slice(-40).forEach(e => qs.push(mcq(e.q, e.c, e.o, e.cat)));
+  return qs;
+}
+const QUIZ_NAMES = { daily: 'Today\'s quiz', weekly: 'Weekly section test', mock: 'Full mock test', iq: 'IQ drill', act: 'Elections Act: section finder', actmcq: 'Elections Act: Chapter I-II MCQs', con: 'Constitution: article finder', eng: 'English', isl: 'Islamiat', pak: 'Pakistan Affairs', gk: 'General Knowledge', ca: 'Current affairs', errors: 'Error log retest' };
+
+/* ================= STATE / NAV ================= */
+let tab = 'today', sel = Math.max(0, Math.min(DAYS - 1, todayIdx())), timerId = null;
+function setTab(t) { tab = t; clearInterval(timerId); document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false')); render(); scrollTo(0, 0); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === 'today') sel = Math.max(0, Math.min(DAYS - 1, todayIdx())); if (b.dataset.tab === 'learn') learnView = null; setTab(b.dataset.tab); }));
+function go(g) { if (!g) return; if (g[0] === 'quiz') startQuiz(g[1], g[1] === 'daily' || g[1] === 'weekly' ? sel : null); else if (g[0] === 'learn') openLearn(g[1]); else if (g[0] === 'act') openLearn('act', [g[1], g[2]]); else if (g[0] === 'con') openLearn(g[1] === 'AM' ? 'amend' : 'con', [g[1], g[2]]); else if (g[0] === 'tab') setTab(g[1]); }
+
+function header() {
+  const ti = todayIdx(); document.getElementById('hDay').textContent = ti < 0 ? 'Starts 14 Dec' : ti >= DAYS ? 'Maintenance' : 'Day ' + (ti + 1);
+  document.getElementById('hDate').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const p = planFor(Math.max(0, Math.min(DAYS - 1, ti))); document.getElementById('hWeek').textContent = `Week ${p.wk + 1}: ${p.w.t}`;
+  const done = Object.keys(S.done).length; document.getElementById('sDone').textContent = done + ' / ' + DAYS;
+  let st = 0; for (let i = Math.min(ti, DAYS - 1); i >= 0; i--) { if (S.done[i]) st++; else if (i !== ti) break; } document.getElementById('sStreak').textContent = st;
+  const n = new Date(); const left = Math.ceil((APPLY - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); document.getElementById('sApply').textContent = left >= 0 ? left + ' days' : 'closed';
+}
+
+/* ================= TODAY ================= */
+function renderDay(i) {
+  const p = planFor(i); const ck = S.checks[i] || {}; const all = p.tasks.every(t => ck[t.id]); const done = !!S.done[i];
+  const box = h('div');
+  box.append(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:10px' },
+    h('button', { 'aria-label': 'Previous day', disabled: i <= 0, onclick: () => { sel = i - 1; render(); } }, '‹ Prev'),
+    h('div', { style: 'text-align:center' }, h('h2', { style: 'margin:0' }, `Day ${i + 1}`), h('div', { class: 'mute small' }, fmt(p.d) + (i === todayIdx() ? ' · today' : ''))),
+    h('button', { 'aria-label': 'Next day', disabled: i >= DAYS - 1, onclick: () => { sel = i + 1; render(); } }, 'Next ›')));
+  if (done) box.append(h('div', { class: 'done-banner' }, `Day ${i + 1} complete ✓`, h('div', { class: 'small', style: 'font-weight:400' }, 'Marked on ' + new Date(S.done[i]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))));
+  const mins = p.tasks.reduce((a, t) => a + t.m, 0);
+  const card = h('div', { class: 'card' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('h3', { style: 'margin:0' }, `Week ${p.wk + 1}: ${p.w.t}`), h('span', { class: 'pill' }, `${Math.round(mins / 6) / 10} h`)));
+  p.tasks.forEach(t => {
+    const cb = h('input', { type: 'checkbox', id: `t-${i}-${t.id}`, checked: !!ck[t.id] });
+    cb.addEventListener('change', () => { S.checks[i] = S.checks[i] || {}; S.checks[i][t.id] = cb.checked; if (!cb.checked && S.done[i]) delete S.done[i]; save(); render(); });
+    card.append(h('div', { class: 'task' }, cb, h('div', {}, h('label', { for: cb.id, class: 't' }, t.title || t.t), h('div', { class: 'small mute' }, t.d + ` (${t.m} min)`), t.go ? h('div', { class: 'row' }, h('button', { onclick: () => go(t.go) }, t.go[0] === 'quiz' ? 'Start' : 'Open')) : null)));
+  });
+  box.append(card);
+  const ta = h('textarea', { rows: 3, placeholder: 'Notes for this day: facts to remember, doubts to check', 'aria-label': 'Notes for this day' }); ta.value = S.notes[i] || ''; ta.addEventListener('input', () => { S.notes[i] = ta.value; save(); });
+  box.append(h('div', { class: 'card' }, h('h3', {}, 'Notes'), ta));
+  if (!done) box.append(h('button', { class: 'pri', style: 'width:100%;min-height:54px', disabled: !all, onclick: () => { S.done[i] = Date.now(); save(); render(); } }, all ? `Mark Day ${i + 1} complete` : `Tick all ${p.tasks.length} tasks to complete the day`));
+  else box.append(h('button', { style: 'width:100%', onclick: () => { delete S.done[i]; save(); render(); } }, 'Undo completion'));
+  return box;
+}
+
+/* ================= PLAN ================= */
+function renderPlan() {
+  const box = h('div', {}, h('h1', {}, '70-day plan'), h('p', { class: 'mute' }, '14 Dec 2026 to 21 Feb 2027. Mon/Wed/Fri: Elections Act. Tue/Thu/Sat: Constitution. Every day: IQ, current affairs, a rotation subject and a quiz. Sundays: test, essay (from week 3) and review. Full mocks from week 5.'));
+  const ti = todayIdx();
+  W.forEach((w, wk) => {
+    const c = h('div', { class: 'card' }, h('h3', {}, `Week ${wk + 1}: ${w.t}`));
+    const doneN = [0, 1, 2, 3, 4, 5, 6].filter(k => S.done[wk * 7 + k]).length;
+    c.append(h('div', { class: 'bar', style: 'margin-bottom:6px' }, h('i', { style: `width:${doneN / 7 * 100}%` })));
+    for (let k = 0; k < 7; k++) { const i = wk * 7 + k; const p = planFor(i); const law = p.tasks.find(t => t.id === 'law' || t.id === 'mock' || t.id === 'sec'); const cls = S.done[i] ? 'ok' : i === ti ? 'now' : i < ti ? 'miss' : '';
+      c.append(h('button', { class: 'day', onclick: () => { sel = i; setTab('today'); } }, h('span', { class: 'small mute' }, fmt(p.d).split(' ').slice(0, 2).join(' ')), h('span', { class: 'small' }, law ? law.t : ''), h('span', { class: 'dot ' + cls, 'aria-label': S.done[i] ? 'done' : 'not done' }))); }
+    box.append(c);
+  });
+  box.append(h('div', { class: 'card' }, h('h3', {}, 'After day 70'), h('p', { class: 'small' }, 'Until the test date: 2 hours a day. One full mock and one essay a week, current affairs daily, error log every Sunday.')));
+  return box;
+}
+
+/* ================= LEARN ================= */
+let learnView = null;
+function openLearn(k, arg) { learnView = [k, arg]; tab = 'learn'; document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === 'learn' ? 'page' : 'false')); render(); scrollTo(0, 0); }
+const MODS = [['act', 'Elections Act 2017', '15 chapters, 241 sections, with notes on Chapters I-II'], ['con', 'Constitution of Pakistan', 'High-yield articles by Part, key facts'], ['amend', 'Constitutional amendments', '1st to 27th, what each did'], ['iq', 'IQ methods', 'Formulas and shortcuts'], ['eng', 'English', '100 words, grammar and idioms'], ['isl', 'Islamiat', 'Quran, Seerah, caliphs, terms'], ['pak', 'Pakistan Affairs', 'Movement, constitutions, geography'], ['gk', 'General Knowledge', 'Organisations, capitals, science'], ['ca', 'Current affairs', 'Recent items and your own log'], ['essay', 'Essay', 'Structure, 30 topics, timed writing'], ['about', 'About the test', 'Pattern, stages, marks']];
+function renderLearn() {
+  if (!learnView) { const b = h('div', {}, h('h1', {}, 'Learn')); MODS.forEach(([k, t, d]) => b.append(h('button', { class: 'mod card', onclick: () => openLearn(k) }, h('b', {}, t), h('span', { class: 'small mute' }, d)))); return b; }
+  const [k, arg] = learnView; const b = h('div', {}, h('button', { onclick: () => { learnView = null; render(); } }, '‹ All topics'));
+  const T = (rows, head) => { const t = h('table', { class: 'stack' }); if (head) t.append(h('thead', {}, h('tr', {}, head.map(x => h('th', {}, x))))); const tb = h('tbody'); rows.forEach(r => tb.append(h('tr', {}, r.map(x => h('td', {}, x))))); t.append(tb); return t; };
+  if (k === 'act') {
+    b.append(h('h1', { style: 'margin-top:12px' }, 'Elections Act 2017'), h('p', { class: 'small mute' }, 'Section map from the ECP consolidated text (as modified up to 5 August 2023). Later amendments, including the 2024 and 2026 Acts, are not in it: note changes in your day notes.'));
+    const q = h('input', { type: 'search', placeholder: 'Search sections, e.g. symbol, petition, 47', 'aria-label': 'Search sections' }); const list = h('div');
+    const lo = arg ? secIdx(arg[0]) : 0, hi = arg ? secIdx(arg[1]) : ACT.length - 1;
+    const draw = () => { list.replaceChildren(); const s = q.value.trim().toLowerCase(); CHAPTERS.forEach(ch => { const rows = ch.secs.filter(x => (s ? (x.h.toLowerCase().includes(s) || x.n === s) : (x.i >= lo && x.i <= hi))); if (!rows.length) return; const c = h('div', { class: 'card' }, h('h3', {}, `Chapter ${ch.id}: ${ch.title}`)); if (!s && ACT_NOTES[ch.id]) { c.append(h('div', { class: 'small', style: 'margin-bottom:8px' }, h('b', {}, 'Key rules and numbers'))); c.append(T(ACT_NOTES[ch.id], ['Item', 'Remember'])); c.append(h('div', { style: 'height:8px' })); } c.append(T(rows.map(x => ['s.' + x.n, x.h]), ['Section', 'Heading'])); list.append(c); }); if (!list.children.length) list.append(h('p', { class: 'mute' }, 'No section matches.')); };
+    q.addEventListener('input', draw); b.append(q, h('div', { class: 'row', style: 'margin:10px 0' }, h('button', { class: 'pri', onclick: () => startQuiz('act', arg || [1, 241]) }, 'Drill these sections'), h('button', { onclick: () => startQuiz('actmcq') }, 'Chapter I-II MCQs'), arg ? h('button', { onclick: () => openLearn('act') }, 'Show whole Act') : null), list); draw(); return b;
+  }
+  if (k === 'con') {
+    b.append(h('h1', { style: 'margin-top:12px' }, 'Constitution of Pakistan'), h('p', { class: 'small mute' }, 'High-yield articles, as amended up to the 27th Amendment. Read the full text in your PDF (file AEC 08).'));
+    b.append(h('div', { class: 'card' }, h('h3', {}, 'Key facts'), T(CONST_FACTS.map(x => [x[0], x[1]]), ['Topic', 'Fact'])));
+    const lo = arg ? artIdx(arg[0]) : 0, hi = arg ? artIdx(arg[1]) : CONST.length - 1;
+    b.append(h('div', { class: 'row', style: 'margin:10px 0' }, h('button', { class: 'pri', onclick: () => startQuiz('con', arg || ['1', '260']) }, 'Drill these articles'), arg ? h('button', { onclick: () => openLearn('con') }, 'Show all articles') : null));
+    PARTS.forEach(p => { const rows = p.arts.filter(x => { const i = CONST.indexOf(x); return i >= lo && i <= hi; }); if (rows.length) b.append(h('div', { class: 'card' }, h('h3', {}, p.title), T(rows.map(x => ['Art ' + x.n, x.h]), ['Article', 'Subject']))); });
+    return b;
+  }
+  if (k === 'amend') { b.append(h('h1', { style: 'margin-top:12px' }, 'Constitutional amendments'), h('div', { class: 'card' }, T(AMENDMENTS, ['Amendment', 'What it did'])), h('button', { class: 'pri', onclick: () => startQuiz('con', ['AM', 'AM']) }, 'Drill amendments')); return b; }
+  if (k === 'iq') { b.append(h('h1', { style: 'margin-top:12px' }, 'IQ methods'), h('div', { class: 'card' }, T([['Series', 'Check differences, then ratios, then squares/cubes, then alternating terms.'], ['Letters', 'Write A=1 … Z=26. Mirror pairs add to 27 (A-Z, B-Y).'], ['Coding', 'Compare letter positions: a fixed shift (+1, -2) is most common.'], ['Percent', 'x% of N = N × x / 100. Up a% then down a% = net loss of a²/100 %.'], ['Simple interest', 'SI = P × R × T / 100'], ['Profit %', 'Profit ÷ cost price × 100'], ['Speed', 'km/h × 5/18 = m/s. Train passing a pole: length = speed × time.'], ['Work', 'Together: 1/a + 1/b = 1/T, so T = ab/(a+b).'], ['Ratio', 'Part = total ÷ (sum of ratio) × its share.'], ['Average', 'Sum ÷ count. Equally spaced numbers: the middle one.'], ['Calendar', 'Days ahead mod 7 gives the weekday shift.'], ['Clock', 'Angle = |30H − 5.5M|.'], ['Blood relations', 'Draw a family tree: + male, − female.'], ['Directions', 'Draw it. Right turn from north faces east.'], ['Syllogisms', 'Draw circles. "Some" never follows from two "some" statements.']], ['Type', 'Method'])), h('button', { class: 'pri', onclick: () => startQuiz('iq') }, 'Start 30-question drill')); return b; }
+  if (k === 'eng') { b.append(h('h1', { style: 'margin-top:12px' }, 'English'), h('button', { class: 'pri', onclick: () => startQuiz('eng') }, 'Start 20-question quiz'), h('div', { class: 'card', style: 'margin-top:12px' }, h('h3', {}, '100 words'), h('p', { class: 'small mute' }, 'Cover the right columns and test yourself. Learn 20 a day.'), T(WORDS, ['Word', 'Meaning', 'Synonym', 'Antonym'])), h('div', { class: 'card' }, h('h3', {}, 'Grammar and idioms'), T(GRAMMAR.map(([q, o, a]) => [q, o[a]]), ['Question', 'Answer']))); return b; }
+  const bankPage = (title, bank, quiz) => { b.append(h('h1', { style: 'margin-top:12px' }, title), h('button', { class: 'pri', onclick: () => startQuiz(quiz) }, 'Start quiz'), h('div', { class: 'card', style: 'margin-top:12px' }, T(bank.map(x => [x[0], x[1]]), ['Question', 'Answer']))); return b; };
+  if (k === 'isl') return bankPage('Islamiat', ISL, 'isl');
+  if (k === 'pak') return bankPage('Pakistan Affairs', PAK, 'pak');
+  if (k === 'gk') return bankPage('General Knowledge', GK, 'gk');
+  if (k === 'ca') {
+    b.append(h('h1', { style: 'margin-top:12px' }, 'Current affairs'), h('p', { class: 'small mute' }, 'Built-in items are from reporting up to 14 Dec 2026. Check each against the newspaper. Add your own below; they stay on this device.'));
+    b.append(h('div', { class: 'card' }, h('h3', {}, 'Built-in items'), T(CA.map(x => [x[0], x[1]]), ['Item', 'Fact'])));
+    const inp = h('textarea', { rows: 2, placeholder: 'Who, what, where, number. One item per entry.', 'aria-label': 'New current affairs item' });
+    const list = h('div'); const draw = () => { list.replaceChildren(); S.caLog.slice().reverse().forEach((it, ri) => { const idx = S.caLog.length - 1 - ri; list.append(h('div', { class: 'task' }, h('div', { style: 'flex:1' }, h('div', { class: 'note' }, it.t), h('div', { class: 'small mute' }, new Date(it.at).toLocaleDateString('en-GB'))), h('button', { 'aria-label': 'Delete item', onclick: () => { S.caLog.splice(idx, 1); save(); draw(); } }, 'Delete'))); }); if (!S.caLog.length) list.append(h('p', { class: 'mute small' }, 'No items yet. Add two from today\'s paper.')); };
+    b.append(h('div', { class: 'card' }, h('h3', {}, 'My log'), inp, h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'pri', onclick: () => { const v = inp.value.trim().slice(0, 600); if (!v) return; S.caLog.push({ t: v, at: Date.now() }); inp.value = ''; save(); draw(); } }, 'Add item'), h('button', { onclick: () => startQuiz('ca') }, 'Quiz built-in items')), list)); draw(); return b;
+  }
+  if (k === 'essay') {
+    b.append(h('h1', { style: 'margin-top:12px' }, 'Essay'), h('div', { class: 'card' }, h('h3', {}, 'The paper'), h('p', { class: 'small' }, '1,500 words in 2 hours, 1 topic from 10. Marked on research-based content, articulation, expression and style.'), h('h3', {}, 'Structure'), T([['Outline', '15 min: thesis, 6 headings, evidence for each'], ['Introduction', '150-200 words ending in a clear thesis'], ['Body', '5-7 sections with headings; each makes one argument with a fact, figure, article or section'], ['Counter-view', 'State the strongest opposing argument and answer it'], ['Way forward', '4-6 concrete recommendations'], ['Conclusion', '100-150 words; return to the thesis'], ['Review', 'Last 10 min: spelling, headings, numbers']], ['Part', 'What to do'])));
+    const topic = h('select', { 'aria-label': 'Essay topic' }, ESSAY_TOPICS.map(t => h('option', {}, t)));
+    const ta = h('textarea', { rows: 14, placeholder: 'Write here. Your draft saves as you type.', 'aria-label': 'Essay draft' }); const wc = h('span', { class: 'pill' }, '0 words'); const tm = h('div', { class: 'timer' }, '2:00:00');
+    let draft = S.essays.find(e => e.open); if (draft) { ta.value = draft.text; topic.value = draft.topic; }
+    const upd = () => { const n = (ta.value.match(/\S+/g) || []).length; wc.textContent = n + ' words'; if (!draft) { draft = { open: true, topic: topic.value, text: '', start: 0 }; S.essays.push(draft); } draft.text = ta.value.slice(0, 30000); draft.topic = topic.value; save(); };
+    ta.addEventListener('input', upd); topic.addEventListener('change', upd);
+    const tick = () => { if (!draft || !draft.start) return; const left = Math.max(0, 7200 - Math.floor((Date.now() - draft.start) / 1000)); tm.textContent = `${Math.floor(left / 3600)}:${String(Math.floor(left % 3600 / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; };
+    b.append(h('div', { class: 'card' }, h('h3', {}, 'Timed practice'), topic, h('div', { class: 'row', style: 'justify-content:space-between;margin:10px 0' }, tm, wc), h('div', { class: 'row', style: 'margin-bottom:10px' }, h('button', { class: 'pri', onclick: () => { upd(); draft.start = Date.now(); save(); clearInterval(timerId); timerId = setInterval(tick, 1000); tick(); } }, 'Start 2-hour timer'), h('button', { onclick: () => { if (draft) { draft.open = false; draft.end = Date.now(); draft.words = (ta.value.match(/\S+/g) || []).length; save(); } learnView = ['essay']; render(); } }, 'Finish and file')), ta));
+    if (draft && draft.start) { timerId = setInterval(tick, 1000); tick(); } upd();
+    const past = S.essays.filter(e => !e.open); if (past.length) b.append(h('div', { class: 'card' }, h('h3', {}, 'Finished essays'), T(past.slice().reverse().map(e => [new Date(e.end || Date.now()).toLocaleDateString('en-GB'), e.topic, (e.words || 0) + ' words']), ['Date', 'Topic', 'Length'])));
+    return b;
+  }
+  if (k === 'about') { b.append(h('h1', { style: 'margin-top:12px' }, 'About the test'), h('div', { class: 'card' }, T([['English', '10'], ['Islamiat', '10'], ['Current Affairs', '10'], ['Pakistan Affairs', '10'], ['General Knowledge', '10'], ['Intelligence / IQ', '15'], ['Constitution of Pakistan', '15'], ['The Elections Act 2017', '20'], ['Total (pass mark 60%)', '100']], ['Subject', 'Marks'])), h('div', { class: 'card' }, h('h3', {}, 'Stages (based on the last AEC cycle)'), h('ul', { class: 'tight' }, h('li', {}, 'MCQ screening test, 100 marks. Passing is 60, but only top scorers per quota go on: aim for 80+.'), h('li', {}, 'English essay: 1,500 words in 2 hours, 1 of 10 topics.'), h('li', {}, 'Merit list (MCQs + essay), then interview.')), h('p', { class: 'small mute' }, 'Post: 14 seats, Balochistan domicile (12 open merit, 1 female, 1 minority). Apply by 31 Dec 2026 at jobs.ecp.gov.pk.'))); return b; }
+  return b;
+}
+
+/* ================= QUIZ ================= */
+let Q = null;
+function startQuiz(kind, ctx) {
+  const qs = build(kind, ctx); if (!qs.length) { alertBox('Nothing to test yet. Wrong answers from quizzes will appear here.'); return; }
+  Q = { kind, ctx, qs, i: 0, picks: [], mock: kind === 'mock', start: Date.now(), limit: kind === 'mock' ? 90 * 60 : kind === 'iq' ? 30 * 60 : 0 };
+  tab = 'quiz'; render(); scrollTo(0, 0);
+}
+function alertBox(msg) { view.prepend(h('div', { class: 'card', role: 'status' }, msg)); }
+function finishQuiz() {
+  clearInterval(timerId); const right = Q.qs.filter((q, i) => Q.picks[i] === q.a).length;
+  Q.qs.forEach((q, i) => { if (Q.picks[i] !== q.a) { S.errors.push({ q: q.q, c: q.opts[q.a], o: q.opts, cat: q.cat, at: Date.now() }); } else if (Q.kind === 'errors') { const ix = S.errors.findIndex(e => e.q === q.q); if (ix >= 0) S.errors.splice(ix, 1); } });
+  if (S.errors.length > 400) S.errors = S.errors.slice(-400);
+  const by = {}; Q.qs.forEach((q, i) => { by[q.cat] = by[q.cat] || [0, 0]; by[q.cat][1]++; if (Q.picks[i] === q.a) by[q.cat][0]++; });
+  S.scores.push({ kind: Q.kind, r: right, n: Q.qs.length, at: Date.now(), by }); save(); Q.done = { right, by }; render();
+}
+function renderQuiz() {
+  const b = h('div'); if (!Q) { setTab('practice'); return b; }
+  if (Q.done) {
+    b.append(h('h1', {}, QUIZ_NAMES[Q.kind]), h('div', { class: 'card' }, h('div', { class: 'big', style: 'font-size:48px;font-weight:700' }, `${Q.done.right} / ${Q.qs.length}`), h('div', { class: 'mute' }, Math.round(Q.done.right / Q.qs.length * 100) + '%' + (Q.mock ? (Q.done.right >= 80 ? ' · on target (80+)' : Q.done.right >= 60 ? ' · passing, push for 80+' : ' · below the 60 pass mark') : ''))));
+    const t = h('table', { class: 'stack' }); t.append(h('thead', {}, h('tr', {}, h('th', {}, 'Subject'), h('th', {}, 'Score')))); const tb = h('tbody'); Object.entries(Q.done.by).forEach(([c, [r, n]]) => tb.append(h('tr', {}, h('td', {}, c), h('td', {}, `${r} / ${n}`)))); t.append(tb); b.append(h('div', { class: 'card' }, t));
+    if (Q.mock) { const rev = h('div', { class: 'card' }, h('h3', {}, 'Review wrong answers')); Q.qs.forEach((q, i) => { if (Q.picks[i] !== q.a) rev.append(h('div', { class: 'task' }, h('div', {}, h('div', {}, q.q), h('div', { class: 'small', style: 'color:var(--ok)' }, '✓ ' + q.opts[q.a]), Q.picks[i] != null ? h('div', { class: 'small', style: 'color:var(--bad)' }, '✗ ' + q.opts[Q.picks[i]]) : h('div', { class: 'small mute' }, 'Skipped')))); }); b.append(rev); }
+    b.append(h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => startQuiz(Q.kind, Q.ctx) }, 'New set'), h('button', { onclick: () => { Q = null; setTab('today'); } }, 'Back to today'), h('button', { onclick: () => { Q = null; setTab('practice'); } }, 'Practice menu')));
+    return b;
+  }
+  const q = Q.qs[Q.i]; const picked = Q.picks[Q.i];
+  const top = h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'pill' }, `${Q.i + 1} / ${Q.qs.length}`), h('span', { class: 'pill' }, q.cat));
+  if (Q.limit) { const tm = h('span', { class: 'pill acc', id: 'qt' }); top.append(tm); const tick = () => { const left = Q.limit - Math.floor((Date.now() - Q.start) / 1000); if (left <= 0) { finishQuiz(); return; } tm.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }; clearInterval(timerId); timerId = setInterval(tick, 1000); tick(); }
+  b.append(h('h2', { style: 'margin-top:4px' }, QUIZ_NAMES[Q.kind]), top, h('div', { class: 'bar', style: 'margin:10px 0' }, h('i', { style: `width:${Q.i / Q.qs.length * 100}%` })));
+  const card = h('div', { class: 'card' }, h('div', { style: 'font-size:18px;font-weight:600;margin-bottom:6px' }, q.q));
+  q.opts.forEach((o, k) => { let cls = 'opt'; if (picked != null && !Q.mock) { if (k === q.a) cls += ' right'; else if (k === picked) cls += ' wrong'; } else if (Q.mock && picked === k) cls += ' right'; card.append(h('button', { class: cls, disabled: picked != null && !Q.mock, onclick: () => { Q.picks[Q.i] = k; render(); } }, o)); });
+  if (picked != null && !Q.mock && q.ex) card.append(h('div', { class: 'small mute' }, 'Note: ' + q.ex));
+  b.append(card);
+  const last = Q.i === Q.qs.length - 1;
+  b.append(h('div', { class: 'row', style: 'justify-content:space-between' }, h('button', { disabled: Q.i === 0, onclick: () => { Q.i--; render(); } }, '‹ Back'), h('button', { onclick: () => { if (confirmFinish.armed) { confirmFinish.armed = false; finishQuiz(); } else { confirmFinish.armed = true; render(); } } }, confirmFinish.armed ? 'Tap again to finish' : 'Finish'), h('button', { class: 'pri', disabled: picked == null && !Q.mock, onclick: () => { confirmFinish.armed = false; if (last) finishQuiz(); else { Q.i++; render(); } } }, last ? 'See score' : 'Next ›')));
+  return b;
+}
+const confirmFinish = { armed: false };
+
+/* ================= PRACTICE ================= */
+function renderPractice() {
+  const b = h('div', {}, h('h1', {}, 'Practice'), h('p', { class: 'mute small' }, 'Every set is freshly generated. Wrong answers go to your error log.'));
+  const items = [['mock', '100 questions, 90 minutes, weighted like the real paper'], ['daily', '25 questions on today\'s plan'], ['act', '20 questions on all 241 sections'], ['actmcq', '21 questions on Chapters I-II'], ['con', '20 questions on articles and key facts'], ['iq', '30 generated questions, 30-minute timer'], ['eng', 'Vocabulary, grammar, idioms'], ['isl', 'Quran, Seerah, caliphs'], ['pak', 'Movement, history, geography'], ['gk', 'Organisations, capitals, science'], ['ca', 'Built-in current affairs items'], ['errors', `${S.errors.length} saved mistakes; right answers clear them`]];
+  items.forEach(([k, d]) => b.append(h('button', { class: 'mod card', onclick: () => startQuiz(k, k === 'daily' ? Math.max(0, Math.min(DAYS - 1, todayIdx())) : k === 'act' ? [1, 241] : k === 'con' ? ['1', '260'] : null) }, h('b', {}, QUIZ_NAMES[k]), h('span', { class: 'small mute' }, d))));
+  return b;
+}
+
+/* ================= PROGRESS ================= */
+function renderProgress() {
+  const b = h('div', {}, h('h1', {}, 'Progress'));
+  const done = Object.keys(S.done).length; b.append(h('div', { class: 'card' }, h('h3', {}, `${done} of ${DAYS} days complete`), h('div', { class: 'bar' }, h('i', { style: `width:${done / DAYS * 100}%` }))));
+  const cats = {}; S.scores.forEach(s => Object.entries(s.by || {}).forEach(([c, [r, n]]) => { cats[c] = cats[c] || [0, 0]; cats[c][0] += r; cats[c][1] += n; }));
+  const c1 = h('div', { class: 'card' }, h('h3', {}, 'Accuracy by subject'));
+  if (!Object.keys(cats).length) c1.append(h('p', { class: 'mute small' }, 'Take a quiz to see your accuracy here.'));
+  Object.entries(cats).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).forEach(([c, [r, n]]) => { const p = Math.round(r / n * 100); c1.append(h('div', { style: 'margin:8px 0' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', {}, c), h('span', { class: 'small mute' }, `${p}% of ${n}`)), h('div', { class: 'bar' }, h('i', { style: `width:${p}%;background:${p >= 80 ? 'var(--ok)' : 'var(--acc)'}` })))); });
+  b.append(c1);
+  const mocks = S.scores.filter(s => s.kind === 'mock'); b.append(h('div', { class: 'card' }, h('h3', {}, 'Mock scores'), mocks.length ? h('div', {}, mocks.map(m => h('div', { class: 'row', style: 'justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0' }, h('span', {}, new Date(m.at).toLocaleDateString('en-GB')), h('b', {}, `${m.r} / ${m.n}`)))) : h('p', { class: 'mute small' }, 'Targets: mock 1 at 60+, mock 3 at 70+, mock 5 at 80+.')));
+  const el = h('div', { class: 'card' }, h('h3', {}, `Error log (${S.errors.length})`), h('button', { class: 'pri', disabled: !S.errors.length, onclick: () => startQuiz('errors') }, 'Retest my mistakes'));
+  S.errors.slice(-15).reverse().forEach(e => el.append(h('div', { class: 'task' }, h('div', {}, h('div', { class: 'small mute' }, e.cat), h('div', {}, e.q), h('div', { class: 'small', style: 'color:var(--ok)' }, '✓ ' + e.c)))));
+  b.append(el);
+  // Backup
+  const out = h('textarea', { rows: 3, readonly: true, 'aria-label': 'Backup text' }); const inp = h('textarea', { rows: 3, placeholder: 'Paste a backup here to restore', 'aria-label': 'Paste backup' }); const msg = h('div', { class: 'small', role: 'status' });
+  const days = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 86400000) : null;
+  b.append(h('div', { class: 'card' }, h('h3', {}, 'Backup'), h('p', { class: 'small mute' }, 'Progress is saved on this device only. ' + (days == null ? 'No backup yet.' : `Last backup ${days} day(s) ago.`) + ' Copy the backup into a note or email to yourself once a week.'),
+    h('div', { class: 'row', style: 'margin-bottom:8px' }, h('button', { class: 'pri', onclick: async () => { const data = JSON.stringify({ app: 'aec-prep', schema: 1, exportedAt: new Date().toISOString(), data: S }); out.value = data; try { await navigator.clipboard.writeText(data); msg.textContent = 'Backup copied.'; } catch (e) { msg.textContent = 'Select the text below and copy it.'; } S.lastBackup = Date.now(); save(); } }, 'Copy backup'), h('button', { onclick: () => { const data = JSON.stringify({ app: 'aec-prep', schema: 1, exportedAt: new Date().toISOString(), data: S }); const a = h('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: 'aec-prep-backup-' + new Date().toLocaleDateString('en-CA') + '.json' }); document.body.append(a); a.click(); a.remove(); S.lastBackup = Date.now(); save(); msg.textContent = 'Backup file saved.'; } }, 'Download backup file')), out,
+    h('div', { style: 'height:10px' }), inp, h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { onclick: () => { try { const j = JSON.parse(inp.value); if (j.app !== 'aec-prep' || !j.data || typeof j.data !== 'object') throw 0; const d = j.data; const ok = { done: {}, checks: {}, notes: {}, scores: Array.isArray(d.scores) ? d.scores.slice(-2000) : [], errors: Array.isArray(d.errors) ? d.errors.slice(-400) : [], caLog: Array.isArray(d.caLog) ? d.caLog.slice(-2000) : [], essays: Array.isArray(d.essays) ? d.essays.slice(-200) : [], lastBackup: Date.now() }; for (const k of ['done', 'checks', 'notes']) for (const [i, v] of Object.entries(d[k] || {})) if (/^\d{1,3}$/.test(i)) ok[k][i] = k === 'notes' ? String(v).slice(0, 5000) : v; S.prev = null; const snap = JSON.stringify(S); S = Object.assign(ok, { undo: snap }); save(); msg.textContent = `Restored ${Object.keys(ok.done).length} completed days. Your previous data is kept for undo.`; render(); } catch (e) { msg.textContent = 'Restore failed: that text isn\'t an AEC prep backup. Nothing was changed.'; } } }, 'Restore backup'), S.undo ? h('button', { onclick: () => { try { S = JSON.parse(S.undo); save(); render(); } catch (e) { } } }, 'Undo restore') : null), msg));
+  return b;
+}
+
+/* ================= RENDER ================= */
+function render() {
+  header(); clearInterval(timerId);
+  let v; if (tab === 'today') v = renderDay(sel); else if (tab === 'plan') v = renderPlan(); else if (tab === 'learn') v = renderLearn(); else if (tab === 'practice') v = renderPractice(); else if (tab === 'progress') v = renderProgress(); else if (tab === 'quiz') v = renderQuiz();
+  view.replaceChildren(v);
+}
+setTab('today');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (standalone && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+if (!standalone) { const hint = h('div', { class: 'card small', role: 'note' }, 'Install: in Safari tap Share, then Add to Home Screen (Chrome: menu, Install app). Use it from the icon; progress made in a browser tab does not carry over.'); document.querySelector('header.top').after(h('div', { class: 'wrap', style: 'padding-bottom:0' }, hint)); }
+}
+</script>
+</body>
+</html>
